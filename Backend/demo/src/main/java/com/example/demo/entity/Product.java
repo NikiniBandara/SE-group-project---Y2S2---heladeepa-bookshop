@@ -1,9 +1,7 @@
 package com.example.demo.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import jakarta.persistence.*;
 
 @Entity
 public class Product {
@@ -18,16 +16,23 @@ public class Product {
     private double price;
     private int stock;
 
+
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    @JsonBackReference
+    private Category category;
+
     // Constructors
     public Product() {
     }
 
-    public Product(String name, String description, String imageUrl, double price, int stock) {
+    public Product(String name, String description, String imageUrl, double price, int stock, Category category) {
         this.name = name;
         this.description = description;
         this.imageUrl = imageUrl;
         this.price = price;
         this.stock = stock;
+        this.category = category;
     }
 
     // Getters and Setters
@@ -77,6 +82,14 @@ public class Product {
 
     public void setStock(int stock) {
         this.stock = stock;
+    }
+
+    public Category getCategory() {
+        return category;
+    }
+
+    public void setCategory(Category category) {
+        this.category = category;
     }
 
     // toString Method
