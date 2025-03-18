@@ -1,6 +1,7 @@
 import {BrowserRouter as Router , Route , Routes} from "react-router-dom";
 import ForgetPasswordFlow from "../pages/ForgetPassowrd/ForgetPasswordFlow.jsx";
 import RegisterScreen from "../pages/Registration/RegisterScreen.jsx";
+import ProductCatalog from "../pages/CatalogList/ProductCatalog.jsx";
 
 const AppRoutes = () => {
     return (
@@ -8,6 +9,7 @@ const AppRoutes = () => {
             <Routes>
                 <Route path="/forget-password" element={<ForgetPasswordFlow/>}/>
                 <Route path="/register" element={<RegisterScreen/>}/>
+                <Route path="/products" element={<ProductCatalog/>}/>
             </Routes>
         </Router>
     )
