@@ -1,21 +1,43 @@
 import React, { useState } from 'react';
+import axios from 'axios';
 import { EyeIcon, EyeOffIcon } from '@heroicons/react/solid'; // Import from v1
 
-const ResetPassword = ({onNext}) => {
+const ResetPassword = ({ email, otp, onNext }) => {
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
         if (newPassword !== confirmPassword) {
             setError('Passwords do not match');
             return;
         }
-        // backend calling needed
-        onNext();
+
+        try {
+            setLoading(true);
+            setError('');
+
+            // Backend request
+            const response = await axios.post('http://localhost:8080/auth/reset-password', {
+                email,
+                otp,
+                "password": newPassword,
+            });
+
+            console.log("Response:", response.data);
+            alert("Password reset successful!");
+            onNext(); // Move to success screen
+        } catch (err) {
+            console.error("Error response:", err.response?.data || err.message);
+            setError(err.response?.data?.message || "Failed to reset password.");
+        } finally {
+            setLoading(false);
+        }
     };
 
     const getPasswordStrength = (password) => {
@@ -26,18 +48,19 @@ const ResetPassword = ({onNext}) => {
     };
 
     const passwordStrength = getPasswordStrength(newPassword);
-
     const isPasswordValid = newPassword === confirmPassword && newPassword.length > 0;
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-gray-100">
             <div className="bg-white p-8 rounded-lg shadow-md w-full max-w-md">
                 <h2 className="text-2xl font-bold mb-6 text-center">Change your password</h2>
+
                 {error && (
                     <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
                         {error}
                     </div>
                 )}
+
                 <form onSubmit={handleSubmit}>
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">New password</label>
@@ -62,6 +85,7 @@ const ResetPassword = ({onNext}) => {
                             </button>
                         </div>
                     </div>
+
                     <div className="mb-4">
                         <label className="block text-sm font-medium text-gray-700">Confirm password</label>
                         <div className="relative">
@@ -85,6 +109,7 @@ const ResetPassword = ({onNext}) => {
                             </button>
                         </div>
                     </div>
+
                     <div className="mb-6">
                         <p className={`text-sm ${
                             passwordStrength === 'Weak' ? 'text-red-500' :
@@ -94,14 +119,15 @@ const ResetPassword = ({onNext}) => {
                             Password Strength: {passwordStrength}
                         </p>
                     </div>
+
                     <button
                         type="submit"
                         className={`w-full bg-indigo-600 text-white py-2 px-4 rounded-md ${
                             isPasswordValid ? 'hover:bg-indigo-700' : 'opacity-50 cursor-not-allowed'
                         } focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2`}
-                        disabled={!isPasswordValid}
+                        disabled={!isPasswordValid || loading}
                     >
-                        CHANGE PASSWORD
+                        {loading ? 'Changing...' : 'CHANGE PASSWORD'}
                     </button>
                 </form>
             </div>
