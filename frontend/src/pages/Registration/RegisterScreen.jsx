@@ -7,6 +7,8 @@ const RegisterScreen = () => {
     name: '',
     email: '',
     password: '',
+    role: 'CUSTOMER',
+
   });
 
   const handleChange = (e) => {
