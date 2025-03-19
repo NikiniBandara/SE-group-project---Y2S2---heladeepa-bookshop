@@ -1,19 +1,19 @@
-import {useState} from "react";
-import RequestOTP from "./RequestOTP.jsx";
-import VerifyOTP from "./VerifyOTP.jsx";
-import ResetPassword from "./ResetPassword.jsx";
-import Success from "./Success.jsx";
+import { useState } from "react";
+import RequestOTP from "./RequestOTP";
+import VerifyOTP from "./VerifyOTP";
+import ResetPassword from "./ResetPassword";
+import Success from "./Success";
 
 const ForgotPasswordFlow = () => {
     const [step, setStep] = useState(1);
-
-    const handleNext = () => setStep(step + 1);
+    const [email, setEmail] = useState('');
+    const [otp, setOtp] = useState(''); // Store OTP
 
     return (
         <>
-            {step === 1 && <RequestOTP onNext={handleNext} />}
-            {step === 2 && <VerifyOTP onNext={handleNext} />}
-            {step === 3 && <ResetPassword  onNext={handleNext} /> }
+            {step === 1 && <RequestOTP onNext={(email) => { setEmail(email); setStep(2); }} />}
+            {step === 2 && <VerifyOTP email={email} onNext={(otp) => { setOtp(otp); setStep(3); }} />}
+            {step === 3 && <ResetPassword email={email} otp={otp} onNext={() => setStep(4)} />}
             {step === 4 && <Success />}
         </>
     );
