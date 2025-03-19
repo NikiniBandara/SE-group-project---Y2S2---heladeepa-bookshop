@@ -2,10 +2,14 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.UserRequest;
 import com.example.demo.entity.User;
-import com.example.demo.entity.Role;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.service.UserService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/auth")
@@ -13,15 +17,53 @@ import org.springframework.web.bind.annotation.*;
 public class AuthController {
 
     private final UserService userService;
+    private final UserRepository userRepository;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService, UserRepository userRepository) {
         this.userService = userService;
+        this.userRepository = userRepository;
     }
 
     @PostMapping("/register")
     public ResponseEntity<String> registerUser(@RequestBody UserRequest request) {
         userService.registerUser(request.getName(), request.getEmail(), request.getPassword(), request.getRole());
-        return ResponseEntity.ok("User registered successfully");
+        return ResponseEntity.ok("User registered successfully. Please check your email to verify your account.");
     }
 
+    @GetMapping("/verify")
+    public ResponseEntity<String> verifyAccount(@RequestParam("token") String token) {
+        Optional<User> userOpt = userRepository.findByVerificationToken(token);
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid verification token.");
+        }
+
+        User user = userOpt.get();
+
+        if (user.getTokenExpiry().isBefore(LocalDateTime.now())) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Verification token has expired.");
+        }
+
+        user.setEnabled(true);
+        user.setVerificationToken(null);
+        user.setTokenExpiry(null);
+        userRepository.save(user);
+
+        return ResponseEntity.ok("Your account has been successfully verified. You can now log in.");
+    }
+
+    @GetMapping("/checkEmailVerification")
+    public ResponseEntity<String> checkEmailVerification(@RequestParam("email") String email) {
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isPresent()) {
+            User user = userOpt.get();
+            if (user.isEnabled()) {
+                return ResponseEntity.ok("Email is verified.");
+            } else {
+                return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Email not verified.");
+            }
+        } else {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found.");
+        }
+    }
 }
