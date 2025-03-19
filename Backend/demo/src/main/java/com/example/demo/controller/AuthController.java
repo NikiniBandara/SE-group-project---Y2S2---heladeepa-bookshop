@@ -3,6 +3,7 @@ package com.example.demo.controller;
 import com.example.demo.dto.UserRequest;
 import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.service.EmailService;
 import com.example.demo.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +19,12 @@ public class AuthController {
 
     private final UserService userService;
     private final UserRepository userRepository;
+    private final EmailService emailService; // Inject EmailService
 
-    public AuthController(UserService userService, UserRepository userRepository) {
+    public AuthController(UserService userService, UserRepository userRepository, EmailService emailService) {
         this.userService = userService;
         this.userRepository = userRepository;
+        this.emailService = emailService; // Initialize the injected EmailService
     }
 
     @PostMapping("/register")
@@ -65,5 +68,34 @@ public class AuthController {
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found.");
         }
+    }
+
+    @PostMapping("/resendVerification")
+    public ResponseEntity<String> resendVerification(@RequestParam("email") String email) {
+        Optional<User> userOpt = userRepository.findByEmail(email);
+
+        if (userOpt.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found.");
+        }
+
+        User user = userOpt.get();
+
+        if (user.isEnabled()) {
+            return ResponseEntity.badRequest().body("Email is already verified.");
+        }
+
+
+        String newToken = userService.generateVerificationToken();
+        user.setVerificationToken(newToken);
+        user.setTokenExpiry(LocalDateTime.now().plusHours(24)); // Adjust as needed
+        userRepository.save(user);
+
+
+        String verificationLink = "http://localhost:8080/auth/verify?token=" + newToken;
+
+
+        emailService.sendVerificationEmail(user.getEmail(), verificationLink);
+
+        return ResponseEntity.ok("Verification email has been resent. Please check your inbox.");
     }
 }

@@ -1,17 +1,20 @@
-import {BrowserRouter as Router , Route , Routes} from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import ForgetPasswordFlow from "../pages/ForgetPassowrd/ForgetPasswordFlow.jsx";
 import RegisterScreen from "../pages/Registration/RegisterScreen.jsx";
 import ProductCatalog from "../pages/CatalogList/ProductCatalog.jsx";
+import VerifyScreen from "../pages/Registration/VerifyScreen.jsx"; // ✅ Import VerifyScreen
 
 const AppRoutes = () => {
     return (
         <Router>
             <Routes>
-                <Route path="/forget-password" element={<ForgetPasswordFlow/>}/>
-                <Route path="/register" element={<RegisterScreen/>}/>
-                <Route path="/products" element={<ProductCatalog/>}/>
+                <Route path="/forget-password" element={<ForgetPasswordFlow />} />
+                <Route path="/register" element={<RegisterScreen />} />
+                <Route path="/products" element={<ProductCatalog />} />
+                <Route path="/verify" element={<VerifyScreen />} /> {/* ✅ Add Verify Route */}
             </Routes>
         </Router>
-    )
-}
+    );
+};
+
 export default AppRoutes;
