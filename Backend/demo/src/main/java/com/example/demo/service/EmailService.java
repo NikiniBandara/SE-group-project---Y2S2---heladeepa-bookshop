@@ -21,7 +21,7 @@ public class EmailService {
         message.setSubject("Verify Your Bookshop Account");
         message.setText("Thank you for registering!\n\nPlease click the link below to verify your account:\n"
                 + verificationLink + "\n\nNote: This link will expire in 24 hours.");
-        message.setFrom("pavanvilhan@gmail.com"); // Replace with your email
+        message.setFrom("heladeepas@gmail.com");
 
         mailSender.send(message);
     }
