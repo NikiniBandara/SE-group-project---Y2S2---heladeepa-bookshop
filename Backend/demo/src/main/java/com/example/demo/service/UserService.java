@@ -19,7 +19,7 @@ public class UserService implements UserDetailsService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final EmailService emailService; // ⬅ Email sender added
+    private final EmailService emailService;
 
     @Autowired
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
@@ -40,7 +40,7 @@ public class UserService implements UserDetailsService {
         String token = UUID.randomUUID().toString();
         user.setVerificationToken(token);
         user.setTokenExpiry(LocalDateTime.now().plusHours(24));
-        user.setEnabled(false); // Will be enabled only after email verification
+        user.setEnabled(false);
 
         User savedUser = userRepository.save(user);
 
@@ -52,7 +52,6 @@ public class UserService implements UserDetailsService {
 
     @Transactional
     public boolean verifyEmail(String token) {
-
         Optional<User> userOptional = userRepository.findByVerificationToken(token);
         if (userOptional.isPresent()) {
             User user = userOptional.get();
@@ -86,5 +85,31 @@ public class UserService implements UserDetailsService {
                 .roles(user.getRole().name())
                 .disabled(!user.isEnabled())
                 .build();
+    }
+
+    public String generateVerificationToken() {
+        return UUID.randomUUID().toString();
+    }
+
+    @Transactional
+    public void resendVerificationEmail(String email) {
+        Optional<User> userOpt = userRepository.findByEmail(email);
+        if (userOpt.isEmpty()) {
+            throw new RuntimeException("User not found");
+        }
+
+        User user = userOpt.get();
+
+        if (user.isEnabled()) {
+            throw new RuntimeException("Email is already verified");
+        }
+
+        String newToken = generateVerificationToken();
+        user.setVerificationToken(newToken);
+        user.setTokenExpiry(LocalDateTime.now().plusHours(24));
+        userRepository.save(user);
+
+        String verificationLink = "http://localhost:8080/auth/verify?token=" + newToken;
+        emailService.sendVerificationEmail(user.getEmail(), verificationLink);
     }
 }
