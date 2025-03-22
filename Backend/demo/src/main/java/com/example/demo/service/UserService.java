@@ -10,6 +10,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -111,5 +112,13 @@ public class UserService implements UserDetailsService {
 
         String verificationLink = "http://localhost:8080/auth/verify?token=" + newToken;
         emailService.sendVerificationEmail(user.getEmail(), verificationLink);
+    }
+
+    public boolean authenticateUser(String email, String password) {
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user != null) {
+            return passwordEncoder.matches(password, user.getPassword()); 
+        }
+        return false;
     }
 }

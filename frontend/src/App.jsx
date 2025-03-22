@@ -1,4 +1,3 @@
-
 import './App.css'
 
 import RequestOTP from "./pages/ForgetPassowrd/RequestOTP.jsx";
@@ -18,4 +17,4 @@ function App() {
   )
 }
 
-export default App
+export default App;
