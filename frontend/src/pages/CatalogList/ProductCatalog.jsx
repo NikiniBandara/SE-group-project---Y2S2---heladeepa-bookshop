@@ -3,6 +3,7 @@ import axios from "axios";
 import ProductCard from "./ProductCard";
 import CategorySidebar from "../../components/Category/CategorySidebar.jsx";
 import CategoryDropdown from "../../components/Category/CategoryDropdown.jsx";
+import SearchBar from "../../components/SearchBar/SearchBar.jsx";
 
 const ProductCatalog = () => {
     const [products, setProducts] = useState([]);
@@ -56,6 +57,7 @@ const ProductCatalog = () => {
 
     return (
         <div className="p-6">
+            <SearchBar/>
             {/* Mobile title (always visible) */}
             <h2 className="text-2xl font-bold sm:hidden mb-4">
                 {selectedCategory ? `Category: ${categories.find(cat => cat.id === selectedCategory)?.name}` : "Product Catalog"}
