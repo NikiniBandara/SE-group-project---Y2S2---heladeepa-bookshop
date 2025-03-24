@@ -42,33 +42,39 @@ const RegisterScreen = () => {
     };
 
     return (
-        <div className="min-h-screen w-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-        <div className="w-full bg-white rounded-lg shadow dark:border sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
+        <div className="min-h-screen w-screen flex items-center justify-center bg-[#FAF3E0] px-4"
+             style={{
+                 backgroundImage: "url('/images/bookshelf.jpg')",
+                 backgroundSize: "cover",
+                 backgroundPosition: "center",
+                 backgroundRepeat: "no-repeat",
+                 backgroundAttachment: "fixed",
+             }}
+        >
+            <div className="w-full bg-[#6D4C41] rounded-lg shadow-lg border border-[#3E2723] sm:max-w-md xl:p-0">
                 <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
                     {!isFormVisible ? (
-                        // Success or Error Message View Only
                         <div
                             className={`text-sm font-medium text-center p-4 rounded border ${
                                 successMsg.includes('successful')
-                                    ? 'text-green-700 bg-green-100 border-green-300'
-                                    : 'text-red-700 bg-red-100 border-red-300'
+                                    ? 'text-green-800 bg-green-100 border-green-300'
+                                    : 'text-red-800 bg-red-100 border-red-300'
                             }`}
                         >
                             {successMsg}
                         </div>
                     ) : (
                         <>
-                            <h1 className="text-xl font-bold leading-tight tracking-tight text-gray-900 md:text-2xl dark:text-white text-center">
+                            <h1 className="text-xl font-bold leading-tight tracking-tight text-white md:text-2xl text-center">
                                 Create an account
                             </h1>
 
-                            {/* Show error only when form is visible */}
                             {successMsg && (
                                 <div
                                     className={`text-sm font-medium text-center mb-4 p-3 rounded border ${
                                         successMsg.includes('successful')
-                                            ? 'text-green-700 bg-green-100 border-green-300'
-                                            : 'text-red-700 bg-red-100 border-red-300'
+                                            ? 'text-green-800 bg-green-100 border-green-300'
+                                            : 'text-red-800 bg-red-100 border-red-300'
                                     }`}
                                 >
                                     {successMsg}
@@ -77,79 +83,61 @@ const RegisterScreen = () => {
 
                             <form className="space-y-4 md:space-y-6" onSubmit={handleSubmit}>
                                 <div>
-                                    <label
-                                        htmlFor="name"
-                                        className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
-                                    >
-                                        Your name
-                                    </label>
+                                    <label className="block mb-2 text-sm font-medium text-white">Your name</label>
                                     <input
                                         type="text"
                                         name="name"
-                                        id="name"
                                         value={formData.name}
                                         onChange={handleChange}
-                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                        className="bg-[#D7CCC8] border border-[#3E2723] text-[#5D4037] text-sm rounded-lg block w-full p-2.5"
                                         placeholder="John Doe"
                                         required
                                     />
                                 </div>
                                 <div>
-                                    <label
-                                        htmlFor="email"
-                                        className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
-                                    >
-                                        Your email
-                                    </label>
+                                    <label className="block mb-2 text-sm font-medium text-white">Your email</label>
                                     <input
                                         type="email"
                                         name="email"
-                                        id="email"
                                         value={formData.email}
                                         onChange={handleChange}
-                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                        className="bg-[#D7CCC8] border border-[#3E2723] text-[#5D4037] text-sm rounded-lg block w-full p-2.5"
                                         placeholder="name@company.com"
                                         required
                                     />
                                 </div>
                                 <div>
-                                    <label
-                                        htmlFor="password"
-                                        className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
-                                    >
-                                        Password
-                                    </label>
+                                    <label className="block mb-2 text-sm font-medium text-white">Password</label>
                                     <input
                                         type="password"
                                         name="password"
-                                        id="password"
                                         value={formData.password}
                                         onChange={handleChange}
                                         placeholder="••••••••"
-                                        className="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+                                        className="bg-[#D7CCC8] border border-[#3E2723] text-[#5D4037] text-sm rounded-lg block w-full p-2.5"
                                         required
                                     />
                                 </div>
 
                                 {loading ? (
                                     <div className="flex justify-center mb-4">
-                                        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                                        <div className="w-8 h-8 border-4 border-[#8D6E63] border-t-transparent rounded-full animate-spin"></div>
                                     </div>
                                 ) : (
                                     <button
                                         type="submit"
-                                        className="w-full text-white bg-blue-600 border border-blue-700 hover:bg-blue-700 hover:border-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center cursor-pointer"
+                                        className="w-full text-white bg-[#8D6E63] border border-[#5D4037] hover:bg-[#5D4037] hover:border-[#3E2723] focus:ring-4 focus:outline-none focus:ring-[#D7CCC8] font-medium rounded-lg text-sm px-5 py-2.5 text-center cursor-pointer"
                                         disabled={loading}
                                     >
                                         Create an account
                                     </button>
                                 )}
 
-                                <p className="text-sm font-light text-gray-500 dark:text-gray-400 text-center">
+                                <p className="text-sm font-light text-white text-center">
                                     Already have an account?{' '}
                                     <Link
                                         to="/"
-                                        className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+                                        className="font-medium text-[#D7CCC8] hover:underline"
                                     >
                                         Login here
                                     </Link>
