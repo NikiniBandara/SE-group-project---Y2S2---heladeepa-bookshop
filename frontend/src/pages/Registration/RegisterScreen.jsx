@@ -42,8 +42,8 @@ const RegisterScreen = () => {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
-            <div className="w-full bg-white rounded-lg shadow dark:border sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
+        <div className="min-h-screen w-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-4">
+        <div className="w-full bg-white rounded-lg shadow dark:border sm:max-w-md xl:p-0 dark:bg-gray-800 dark:border-gray-700">
                 <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
                     {!isFormVisible ? (
                         // Success or Error Message View Only
@@ -148,7 +148,7 @@ const RegisterScreen = () => {
                                 <p className="text-sm font-light text-gray-500 dark:text-gray-400 text-center">
                                     Already have an account?{' '}
                                     <Link
-                                        to="/login"
+                                        to="/"
                                         className="font-medium text-blue-600 hover:underline dark:text-blue-400"
                                     >
                                         Login here
