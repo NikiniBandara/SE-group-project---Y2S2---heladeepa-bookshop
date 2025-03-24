@@ -3,6 +3,7 @@ package com.example.demo.service;
 import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.util.JWTUtil;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,12 +22,14 @@ public class UserService implements UserDetailsService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final JWTUtil jwtUtil;
 
     @Autowired
-    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmailService emailService , JWTUtil jwtUtil) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
+        this.jwtUtil = jwtUtil;
     }
 
     @Transactional
@@ -45,7 +48,7 @@ public class UserService implements UserDetailsService {
 
         User savedUser = userRepository.save(user);
 
-        String verificationLink = "http://localhost:8080/auth/verify?token=" + token;
+        String verificationLink = "http://localhost:8080/api/auth/verify?token=" + token;
         emailService.sendVerificationEmail(savedUser.getEmail(), verificationLink);
 
         return savedUser;
@@ -110,15 +113,18 @@ public class UserService implements UserDetailsService {
         user.setTokenExpiry(LocalDateTime.now().plusHours(24));
         userRepository.save(user);
 
-        String verificationLink = "http://localhost:8080/auth/verify?token=" + newToken;
+        String verificationLink = "http://localhost:8080/api/auth/verify?token=" + newToken;
         emailService.sendVerificationEmail(user.getEmail(), verificationLink);
     }
 
-    public boolean authenticateUser(String email, String password) {
+    public String authenticateUser(String email, String password) {
         User user = userRepository.findByEmail(email).orElse(null);
-        if (user != null) {
-            return passwordEncoder.matches(password, user.getPassword()); 
+        if(!user.isEnabled()){
+            throw new RuntimeException("You must verify your account first");
         }
-        return false;
+        if (user != null && passwordEncoder.matches(password, user.getPassword())) {
+            return jwtUtil.generateAccessToken(user);
+        }
+        return null;
     }
 }

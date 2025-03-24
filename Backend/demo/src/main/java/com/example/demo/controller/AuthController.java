@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("api/auth")
 @CrossOrigin
 public class AuthController {
 
@@ -91,7 +91,7 @@ public class AuthController {
         userRepository.save(user);
 
 
-        String verificationLink = "http://localhost:8080/auth/verify?token=" + newToken;
+        String verificationLink = "http://localhost:8080/api/auth/verify?token=" + newToken;
 
 
         emailService.sendVerificationEmail(user.getEmail(), verificationLink);
