@@ -23,7 +23,7 @@ const RegisterScreen = () => {
         setSuccessMsg('');
         setLoading(true);
         try {
-            const response = await axios.post('http://localhost:8080/auth/register', formData);
+            const response = await axios.post('http://localhost:8080/api/auth/register', formData);
             console.log(response.data);
             setSuccessMsg('Registration successful! Please check your email to verify your account.');
             setIsFormVisible(false);
