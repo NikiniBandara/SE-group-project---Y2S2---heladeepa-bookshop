@@ -109,6 +109,7 @@ public class AuthController {
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>Verification Success</title>
             <script src="https://cdn.tailwindcss.com"></script>
+            <meta http-equiv="refresh" content="5; url=http://localhost:5173/" /> <!-- Redirect after 5 seconds -->
         </head>
         <body class="flex items-center justify-center min-h-screen bg-green-50">
             <div class="bg-white p-6 rounded-2xl shadow-md text-center max-w-md">
@@ -118,8 +119,8 @@ public class AuthController {
                     </svg>
                 </div>
                 <h2 class="text-2xl font-bold text-green-600 mb-2">Account Verified!</h2>
-                <p class="text-gray-700 mb-4">Your account has been successfully verified. You can now log in.</p>
-                <a href="/login" class="inline-block px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">Go to Login</a>
+                <p class="text-gray-700 mb-4">Your account has been successfully verified. You will be redirected to the login page shortly.</p>
+                <a href="http://localhost:5173/" class="inline-block px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">Go to Login</a>
             </div>
         </body>
         </html>
