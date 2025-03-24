@@ -89,8 +89,14 @@ const RegisterScreen = () => {
                                         name="name"
                                         value={formData.name}
                                         onChange={handleChange}
-                                        className="bg-[#D7CCC8] border border-[#3E2723] text-[#5D4037] text-sm rounded-lg block w-full p-2.5"
+                                        className="bg-[#F5DEB3] border border-[#8B5A2B] text-[#5D4037] text-sm rounded-lg block w-full p-2.5 shadow-sm font-serif"
                                         placeholder="John Doe"
+                                        style={{
+                                            backgroundImage: "url('/images/parchment-texture.jpg')",
+                                            backgroundSize: "cover",
+                                            backgroundPosition: "center",
+                                            boxShadow: "inset 0 0 10px rgba(0, 0, 0, 0.1)",
+                                        }}
                                         required
                                     />
                                 </div>
@@ -101,11 +107,18 @@ const RegisterScreen = () => {
                                         name="email"
                                         value={formData.email}
                                         onChange={handleChange}
-                                        className="bg-[#D7CCC8] border border-[#3E2723] text-[#5D4037] text-sm rounded-lg block w-full p-2.5"
+                                        className="bg-[#F5DEB3] border border-[#8B5A2B] text-[#5D4037] text-sm rounded-lg block w-full p-2.5 font-serif"
                                         placeholder="name@company.com"
+                                        style={{
+                                            backgroundImage: "url('/images/parchment-texture.jpg')", // Parchment texture
+                                            backgroundSize: "cover",
+                                            backgroundPosition: "center",
+                                            boxShadow: "inset 0 0 10px rgba(0, 0, 0, 0.1)", // Soft inner shadow for depth
+                                        }}
                                         required
                                     />
                                 </div>
+
                                 <div>
                                     <label className="block mb-2 text-sm font-medium text-white">Password</label>
                                     <input
@@ -114,7 +127,13 @@ const RegisterScreen = () => {
                                         value={formData.password}
                                         onChange={handleChange}
                                         placeholder="••••••••"
-                                        className="bg-[#D7CCC8] border border-[#3E2723] text-[#5D4037] text-sm rounded-lg block w-full p-2.5"
+                                        className="bg-[#F5DEB3] border border-[#8B5A2B] text-[#5D4037] text-sm rounded-lg block w-full p-2.5 font-serif"
+                                        style={{
+                                            backgroundImage: "url('/images/parchment-texture.jpg')", // Parchment texture
+                                            backgroundSize: "cover",
+                                            backgroundPosition: "center",
+                                            boxShadow: "inset 0 0 10px rgba(0, 0, 0, 0.1)", // Soft inner shadow for depth
+                                        }}
                                         required
                                     />
                                 </div>
