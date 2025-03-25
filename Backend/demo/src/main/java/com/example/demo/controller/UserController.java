@@ -1,5 +1,6 @@
 package com.example.demo.controller; // Updated package name
 
+import com.example.demo.dto.TokenResponse;
 import com.example.demo.entity.User; // Updated import
 import com.example.demo.repository.UserRepository;
 import com.example.demo.service.UserService; // Updated import
@@ -39,7 +40,7 @@ public ResponseEntity<?> loginUser(@RequestBody User user , HttpServletResponse 
             refreshCookie.setMaxAge(60 * 60 * 24 * 7);
             response.addCookie(refreshCookie);
 
-            return ResponseEntity.ok().body(token);
+            return ResponseEntity.ok().body(new TokenResponse(token));
         } else {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid email or password");
         }
