@@ -13,6 +13,8 @@ const ProductCatalog = () => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const accessToken = localStorage.getItem("accessToken");
+
 
     const fetchProducts = async (pageNum, categoryId = null) => {
         try {
@@ -21,7 +23,12 @@ const ProductCatalog = () => {
                 url = `http://localhost:8080/api/products/categories/${categoryId}`;
             }
 
-            const res = await axios.get(url);
+
+            const res = await axios.get(url,{
+                headers: {
+                    Authorization: `Bearer ${accessToken}`,
+                },
+            });
             setProducts(res.data.content || res.data);
             setTotalPages(res.data.totalPages || 1);
         } catch (err) {
@@ -31,7 +38,12 @@ const ProductCatalog = () => {
 
     const fetchCategories = async () => {
         try {
-            const res = await axios.get("http://localhost:8080/api/products/categories");
+            const res = await axios.get("http://localhost:8080/api/products/categories",
+                {
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    }
+                });
             setCategories(res.data);
         } catch (err) {
             console.error("Error fetching categories", err);

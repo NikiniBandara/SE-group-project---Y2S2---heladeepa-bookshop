@@ -5,13 +5,17 @@ const SearchBar = () => {
     const [query, setQuery] = useState('');
     const [searchResults, setSearchResults] = useState([]);
     const [isResultsVisible, setIsResultsVisible] = useState(false);
-
+    const accessToken = localStorage.getItem('accessToken');
     const resultsRef = useRef(null);
 
     const handleSearch = async () => {
         if (query.length >= 3) {
             try {
-                const res = await axios.get(`http://localhost:8080/api/search?keyword=${query}`);
+                const res = await axios.get(`http://localhost:8080/api/search?keyword=${query}`,{
+                    headers: {
+                        Authorization: `Bearer ${accessToken}`,
+                    }
+                });
                 setSearchResults(res.data); // Assuming response is an array of products
                 setIsResultsVisible(true);
             } catch (err) {
