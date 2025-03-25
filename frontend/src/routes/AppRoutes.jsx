@@ -4,6 +4,7 @@ import RegisterScreen from "../pages/Registration/RegisterScreen.jsx";
 import ProductCatalog from "../pages/CatalogList/ProductCatalog.jsx";
 import VerifyScreen from "../pages/Registration/VerifyScreen.jsx"; // ✅ Import VerifyScreen
 import Login from "../pages/Login/Login.jsx";
+import Test from "../components/Test.jsx";
 
 
 const AppRoutes = () => {
@@ -15,6 +16,7 @@ const AppRoutes = () => {
                 <Route path="/products" element={<ProductCatalog />} />
                 <Route path="/verify" element={<VerifyScreen />} /> {/* ✅ Add Verify Route */}
                 <Route path="/" element={<Login/>}/>
+                <Route path="/test" element={<Test />} />
             </Routes>
         </Router>
     );

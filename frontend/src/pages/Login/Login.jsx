@@ -20,6 +20,11 @@ function Login() {
       });
 
       if (response.status === 200) {
+        const data = await response.json();
+        console.log(data);
+        const accessToken = data.accessToken;
+        console.log(accessToken);
+        localStorage.setItem('accessToken', accessToken);
         // Login successful
         alert('Login successful!');
         navigate('/products');
