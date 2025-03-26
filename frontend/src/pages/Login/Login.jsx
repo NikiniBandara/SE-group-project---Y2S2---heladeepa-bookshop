@@ -29,6 +29,9 @@ const Login = () => {
 
       if (response.status === 200) {
         setPopup({ message: "Login successful!", type: "success", visible: true });
+        const data = await response.json();
+        const accessToken = data.accessToken;
+        localStorage.setItem("accessToken", accessToken);
 
         // Auto-redirect after 2 seconds
         setTimeout(() => navigate("/products"), 2000);

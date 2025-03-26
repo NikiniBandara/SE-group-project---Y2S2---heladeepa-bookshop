@@ -2,7 +2,9 @@ import React from "react";
 
 const CategorySidebar = ({ isOpen, setIsOpen, categories, selectedCategory, onSelectCategory }) => {
     return (
-        <div className={`fixed top-0 right-0 h-full w-64 bg-white shadow-lg transform ${isOpen ? "translate-x-0" : "translate-x-full"} transition-transform duration-300 sm:block hidden`}>
+        <div
+            className={`fixed top-0 right-0 h-full w-64 bg-white shadow-lg transform ${isOpen ? "translate-x-0" : "translate-x-full"} transition-transform duration-300 sm:block hidden z-50`}
+        >
             {/* Close button */}
             <button
                 onClick={() => setIsOpen(false)}

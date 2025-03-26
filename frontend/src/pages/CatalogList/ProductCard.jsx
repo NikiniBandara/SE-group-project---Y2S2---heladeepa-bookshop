@@ -4,12 +4,9 @@ const ProductCard = ({ product }) => (
     <div className="bg-white rounded-xl shadow-lg p-4 transition-transform transform hover:-translate-y-2 hover:shadow-xl">
             {/* Book Cover */}
             <div className="relative">
-                    <img
-                        src={product.imageUrl}
-                        alt={product.name}
-                        className="w-full h-60 object-cover rounded-lg shadow-md"
-                    />
-                    {/* Stock Badge */}
+                <img src={product.imageUrl} alt={product.name} className="w-full h-48 object-contain rounded-lg" />
+
+                {/* Stock Badge */}
                     <span className={`absolute top-2 left-2 px-3 py-1 text-xs font-semibold rounded-full ${
                         product.stock > 0 ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                     }`}>
