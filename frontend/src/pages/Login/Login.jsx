@@ -1,74 +1,172 @@
-import React, { useState } from 'react';
-import {useNavigate}   from "react-router-dom";
-import './Login.css';
+import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
-function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+const pageVariants = {
+  initial: { opacity: 0, y: 20 },
+  animate: { opacity: 1, y: 0, transition: { duration: 0.5 } },
+  exit: { opacity: 0, y: -20, transition: { duration: 0.5 } },
+};
+
+const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [popup, setPopup] = useState({ message: "", type: "", visible: false });
   const navigate = useNavigate();
-
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setPopup({ message: "", type: "", visible: false });
+
     try {
-      const response = await fetch('http://localhost:8080/api/auth/login', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch("http://localhost:8080/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
 
       if (response.status === 200) {
-        const data = await response.json();
-        console.log(data);
-        const accessToken = data.accessToken;
-        console.log(accessToken);
-        localStorage.setItem('accessToken', accessToken);
-        // Login successful
-        alert('Login successful!');
-        navigate('/products');
-      } else if (response.status === 401) {
-        alert('Invalid email or password');
+        setPopup({ message: "Login successful!", type: "success", visible: true });
+
+        // Auto-redirect after 2 seconds
+        setTimeout(() => navigate("/products"), 2000);
       } else {
-        alert('Login failed');
+        setPopup({ message: "Invalid email or password!", type: "error", visible: true });
       }
     } catch (error) {
-      alert('An error occurred during login');
+      setPopup({ message: "An error occurred during login!", type: "error", visible: true });
+    } finally {
+      setLoading(false);
     }
   };
 
+  const closeModal = () => {
+    if (popup.type === "success") {
+      navigate("/products"); // Redirect if login was successful
+    } else {
+      setPopup({ ...popup, visible: false });
+    }
+  };
+
+  // Smooth transition to Register Page
+  const handleRegisterNavigation = (e) => {
+    e.preventDefault();
+    setTimeout(() => navigate("/register"), 200); // Delayed transition
+  };
 
   return (
-    <div className="form-structor">
-      <div className={`login`}>
-        <div className="center">
-          <h2 className="form-title" id="login" >
-            <span>or</span>Log in
-          </h2>
-          <div className="form-holder">
-            <input
-              type="email"
-              className="input"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              type="password"
-              className="input"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+      <motion.div
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="min-h-screen w-screen flex"
+      >
+        {/* Left Side - Background Image */}
+        <div className="hidden md:block w-1/2 bg-cover bg-center" style={{ backgroundImage: `url('/images/bookshelf.jpg')` }}></div>
+
+        {/* Right Side - Login Form */}
+        <div className="w-full md:w-1/2 flex items-center justify-center bg-gradient-to-r from-[#6D4C41] to-[#8D6E63] px-4">
+          <div className="w-full max-w-md bg-white rounded-lg shadow-lg border border-[#3E2723] sm:max-w-md xl:p-0">
+            <div className="p-6 space-y-4 md:space-y-6 sm:p-8">
+              <h1 className="text-2xl font-bold text-center text-[#6D4C41]" style={{ fontFamily: '"Merriweather", serif' }}>
+                Log in to your account
+              </h1>
+
+              <form className="space-y-4 md:space-y-6" onSubmit={handleLogin}>
+                <div>
+                  <label className="block mb-2 text-sm font-medium text-[#6D4C41]">Your email</label>
+                  <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="bg-[#F5DEB3] border border-[#8B5A2B] text-[#5D4037] text-sm rounded-lg block w-full p-2.5 focus:ring-2 focus:ring-[#8D6E63]"
+                      placeholder="name@company.com"
+                      required
+                  />
+                </div>
+
+                <div>
+                  <label className="block mb-2 text-sm font-medium text-[#6D4C41]">Password</label>
+                  <input
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      className="bg-[#F5DEB3] border border-[#8B5A2B] text-[#5D4037] text-sm rounded-lg block w-full p-2.5 focus:ring-2 focus:ring-[#8D6E63]"
+                      placeholder="••••••••"
+                      required
+                  />
+                </div>
+
+                {loading ? (
+                    <div className="flex justify-center mb-4">
+                      <div className="w-8 h-8 border-4 border-[#8D6E63] border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                ) : (
+                    <button
+                        type="submit"
+                        className="w-full text-white bg-[#8D6E63] border border-[#5D4037] hover:bg-[#5D4037] focus:ring-4 focus:outline-none focus:ring-[#D7CCC8] font-medium rounded-lg text-sm px-5 py-2.5 text-center cursor-pointer transition duration-300 transform hover:scale-105 hover:shadow-xl"
+                        disabled={loading}
+                    >
+                      Log in
+                    </button>
+                )}
+
+                <p className="text-sm font-light text-center text-[#6D4C41]">
+                  Don't have an account?{" "}
+                  <a
+                      href="/register"
+                      onClick={handleRegisterNavigation}
+                      className="font-medium text-[#8D6E63] hover:underline"
+                  >
+                    Sign up here
+                  </a>
+                </p>
+              </form>
+            </div>
           </div>
-          <button className="submit-btn" onClick={handleLogin}>
-            Log in
-          </button>
         </div>
-      </div>
-    </div>
+
+        {/* Popup Modal */}
+        {popup.visible && (
+            <motion.div
+                className="fixed inset-0 z-50 flex items-center justify-center bg-[#3E2723]/50 backdrop-blur-md transition-opacity duration-300"
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1, transition: { duration: 0.3 } }}
+                exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.3 } }}
+                onClick={closeModal}
+            >
+              <div
+                  className="bg-white text-[#6D4C41] rounded-lg px-6 pt-5 pb-4 shadow-xl transform transition-all scale-95 sm:my-8 sm:max-w-lg sm:w-full"
+                  onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex flex-col items-center">
+                  <div className={`mx-auto flex items-center justify-center h-12 w-12 rounded-full ${popup.type === "error" ? "bg-[#5D4037]" : "bg-[#8D6E63]"}`}>
+                    <svg className="h-6 w-6 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      {popup.type === "error" ? (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                      ) : (
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
+                      )}
+                    </svg>
+                  </div>
+                  <div className="mt-3 text-center">
+                    <h3 className="text-lg leading-6 font-medium">{popup.type === "error" ? "Error" : "Success"}</h3>
+                    <p className="text-sm text-[#5D4037]">{popup.message}</p>
+                  </div>
+                </div>
+                <div className="mt-5 sm:mt-6 flex justify-center">
+                  <button className="w-full bg-[#8D6E63] text-white rounded-md px-4 py-2 font-medium hover:bg-[#5D4037]" onClick={closeModal}>
+                    OK
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+        )}
+      </motion.div>
   );
-}
+};
 
 export default Login;
