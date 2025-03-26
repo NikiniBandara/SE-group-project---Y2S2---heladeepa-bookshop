@@ -103,6 +103,24 @@ const Login = () => {
                   />
                 </div>
 
+                {/* Forgot Password & Sign Up Links */}
+                <div className="flex justify-between text-sm text-[#6D4C41]">
+                  <button
+                      type="button"
+                      onClick={() => navigate("/forget-password")}
+                      className="cursor-pointer hover:underline hover:text-[#8D6E63] transition duration-300"
+                  >
+                    Forgot password?
+                  </button>
+                  <button
+                      type="button"
+                      onClick={handleRegisterNavigation}
+                      className="cursor-pointer hover:underline hover:text-[#8D6E63] transition duration-300"
+                  >
+                    Don't have an account? Sign up
+                  </button>
+                </div>
+
                 {loading ? (
                     <div className="flex justify-center mb-4">
                       <div className="w-8 h-8 border-4 border-[#8D6E63] border-t-transparent rounded-full animate-spin"></div>
@@ -117,16 +135,7 @@ const Login = () => {
                     </button>
                 )}
 
-                <p className="text-sm font-light text-center text-[#6D4C41]">
-                  Don't have an account?{" "}
-                  <a
-                      href="/register"
-                      onClick={handleRegisterNavigation}
-                      className="font-medium text-[#8D6E63] hover:underline"
-                  >
-                    Sign up here
-                  </a>
-                </p>
+
               </form>
             </div>
           </div>
