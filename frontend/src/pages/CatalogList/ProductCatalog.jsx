@@ -4,6 +4,8 @@ import ProductCard from "./ProductCard.jsx";
 import CategorySidebar from "../../components/Category/CategorySidebar.jsx";
 import CategoryDropdown from "../../components/Category/CategoryDropdown.jsx";
 import SearchBar from "../../components/SearchBar/SearchBar.jsx";
+import {jwtDecode} from "jwt-decode";
+
 
 const ProductCatalog = () => {
     const [products, setProducts] = useState([]);
@@ -14,6 +16,7 @@ const ProductCatalog = () => {
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
     const accessToken = localStorage.getItem("accessToken");
+    const userEmail = jwtDecode (accessToken).sub;
 
     const fetchProducts = async (pageNum, categoryId = null) => {
         try {
@@ -32,6 +35,20 @@ const ProductCatalog = () => {
             console.error("Error fetching products", err);
         }
     };
+
+    const addToCart = async (productId) => {
+            try {
+                await axios.post("http://localhost:8080/api/cart/add", null, {
+                    params: { productId, quantity: 1, email:userEmail },
+                    headers: {
+                        "Authorization": "Bearer " + localStorage.getItem("accessToken"),
+                    }
+                });
+                alert("Successfully added to cart");
+            } catch (err) {
+                console.error("Error adding to cart", err);
+            }
+        };
 
     const fetchCategories = async () => {
         try {
@@ -110,7 +127,7 @@ const ProductCatalog = () => {
             {/* Product Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard key={product.id} product={product} addToCart={addToCart} />
                 ))}
             </div>
 

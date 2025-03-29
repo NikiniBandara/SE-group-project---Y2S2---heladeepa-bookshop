@@ -1,6 +1,6 @@
 import React from "react";
 
-const ProductCard = ({ product }) => (
+const ProductCard = ({ product , addToCart }) => (
     <div className="bg-white rounded-xl shadow-lg p-4 transition-transform transform hover:-translate-y-2 hover:shadow-xl">
             {/* Book Cover */}
             <div className="relative">
@@ -26,6 +26,7 @@ const ProductCard = ({ product }) => (
                     <button
                         className="bg-[#8D6E63] text-white px-4 py-2 rounded-lg hover:bg-[#5D4037] transition"
                         disabled={product.stock === 0}
+                        onClick={() => addToCart(product.id)}
                     >
                             {product.stock > 0 ? "Add to Cart" : "Sold Out"}
                     </button>
