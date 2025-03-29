@@ -22,7 +22,11 @@ public class CartService {
     @Autowired
     private UserRepository userRepository;
 
-    public List<CartItem> getCartItems(String userId) {
+    public List<CartItem> getCartItems(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String userId = String.valueOf(user.getId());
         return cartItemRepository.findByUserId(userId);
     }
 
