@@ -79,10 +79,12 @@ const ProductCatalog = () => {
     };
 
     return (
+
         <div className="min-h-screen bg-[#F5E6CA] p-6">
+
             <SearchBar />
 
-            {/* Header */}
+
             <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
                 <h2 className="text-3xl font-bold text-[#5D4037]">
                     {selectedCategory

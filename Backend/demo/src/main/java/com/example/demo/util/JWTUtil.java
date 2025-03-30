@@ -30,10 +30,12 @@ public class JWTUtil {
     }
 
     public String generateAccessToken(UserDetails userDetails) {
+        User user = (User) userDetails;
         String Username = userDetails.getUsername();
         String role = userDetails.getAuthorities().toString();
         Map<String, Object> claims = new HashMap<>();
         claims.put("role", role);
+        claims.put("name",user.getName());
         return Jwts.builder()
                 .setClaims(claims)
                 .setSubject(Username)
