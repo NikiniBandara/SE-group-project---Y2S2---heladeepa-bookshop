@@ -1,6 +1,7 @@
 import React from "react";
+import NotifyMeButton from "../../components/Buttons/NotifyMeButton.jsx";
 
-const ProductCard = ({ product , addToCart }) => (
+const ProductCard = ({ product , addToCart , email}) => (
     <div className="bg-white rounded-xl shadow-lg p-4 transition-transform transform hover:-translate-y-2 hover:shadow-xl">
             {/* Book Cover */}
             <div className="relative">
@@ -12,6 +13,11 @@ const ProductCard = ({ product , addToCart }) => (
                     }`}>
                 {product.stock > 0 ? "In Stock" : "Out of Stock"}
             </span>
+                {product.stock===0 &&(
+                    <div className="absolute top-2 right-2">
+                        <NotifyMeButton productId={product.id} email={email} />
+                    </div>
+                )}
             </div>
 
             {/* Book Details */}

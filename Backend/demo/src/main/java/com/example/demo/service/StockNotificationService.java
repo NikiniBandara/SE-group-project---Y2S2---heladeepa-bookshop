@@ -31,15 +31,23 @@ public class StockNotificationService {
         this.userRepository = userRepository;
     }
 
-    public void subscribeForNotification(String email,Long productId) {
+    public void subscribeForNotification(String email, Long productId) {
+        // Check if the product exists
         Optional<Product> product = productRepository.findById(productId);
         product.ifPresent(product1 -> {
-            StockNotification stockNotification = new StockNotification();
-            stockNotification.setEmail(email);
-            stockNotification.setProduct(product1);
-            stockNotificationRepository.save(stockNotification);
+            // Check if the user is already subscribed for this product
+            Optional<StockNotification> existingSubscription = stockNotificationRepository.findByEmailAndProduct(email, product1);
+
+            // If not already subscribed, save the new subscription
+            if (existingSubscription.isEmpty()) {
+                StockNotification stockNotification = new StockNotification();
+                stockNotification.setEmail(email);
+                stockNotification.setProduct(product1);
+                stockNotificationRepository.save(stockNotification);
+            }
         });
     }
+
     @Transactional
     public void notifyUsersIfStockAvailable(Long productId) {
         Optional<Product> productOpt = productRepository.findById(productId);
@@ -53,11 +61,13 @@ public class StockNotificationService {
                     sendEmail(notification.getEmail(), product.getId());
                     notification.setNotified(true); // Mark as notified
                     stockNotificationRepository.save(notification);
+
+                    // Remove the notification after sending the email
+                    stockNotificationRepository.delete(notification);
                 }
             }
         }
     }
-
 
     private void sendEmail(String email, Long productId) {
         Product product = productRepository.findById(productId)
@@ -71,11 +81,11 @@ public class StockNotificationService {
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true);
             helper.setTo(email);
             helper.setSubject(productName + " Back on stock !!!");
-            helper.setText("Good news "+userName+" The product you marked is now on stock , hurry up!!");
+            helper.setText("Good news " + userName + " The product you marked is now in stock, hurry up!!");
             mailSender.send(mimeMessage);
-        }catch (MessagingException e){
+        } catch (MessagingException e) {
             e.printStackTrace();
         }
     }
-
 }
+
