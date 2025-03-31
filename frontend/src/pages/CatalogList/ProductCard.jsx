@@ -5,7 +5,7 @@ import {useNavigate} from "react-router-dom";
 const ProductCard = ({ product , addToCart , email}) => {
     const navigate = useNavigate();
     return(
-    <div className="bg-white rounded-xl shadow-lg p-4 transition-transform transform hover:-translate-y-2 hover:shadow-xl">
+    <div className="bg-white rounded-xl shadow-lg p-4 transition-transform transform hover:-translate-y-2 hover:shadow-xl h-full min-h-[320px]">
             {/* Book Cover */}
             <div className="relative">
                 <img src={product.imageUrl} alt={product.name} className="w-full h-48 object-contain rounded-lg" />
@@ -41,7 +41,7 @@ const ProductCard = ({ product , addToCart , email}) => {
                     </button>
                     <button
                         className="text-[#8D6E63] font-semibold hover:underline"
-                        onClick={()=> navigate('/products/${product.id}')}
+                        onClick={()=> navigate(`/products/${product.id}`)}
                     >
                             View Details
                     </button>
