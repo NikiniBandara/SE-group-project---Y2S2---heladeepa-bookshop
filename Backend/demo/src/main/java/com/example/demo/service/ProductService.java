@@ -23,4 +23,10 @@ public class ProductService {
     public List<Product> getProductsByCategory(Long categoryID) {
         return productRepository.findAllByCategoryId(categoryID);
     }
+
+    public Product getProductById(Long id) {
+        return productRepository.findById(id).orElse(null);
+    }
 }
+
+

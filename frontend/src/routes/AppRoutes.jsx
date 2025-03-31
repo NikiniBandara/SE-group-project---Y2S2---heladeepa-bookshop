@@ -7,6 +7,7 @@ import Login from "../pages/Login/Login.jsx";
 import Test from "../components/Test.jsx";
 import Cart from "../pages/Cart/Cart.jsx";
 import MainLayout from "../MainLayout.jsx";
+import ProductDetail from "../pages/ProductDetails/ProductDetails.jsx";
 
 
 const AppRoutes = () => {
@@ -22,6 +23,7 @@ const AppRoutes = () => {
                     <Route path="/products" element={<ProductCatalog />} />
                     <Route path="/test" element={<Test />} />
                     <Route path="/cart" element={<Cart />} />
+                    <Route path="/products/:id" element={<ProductDetail/>}/>
                 </Route>
             </Routes>
         </Router>

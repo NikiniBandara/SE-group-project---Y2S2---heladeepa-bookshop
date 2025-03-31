@@ -5,6 +5,7 @@ import CategorySidebar from "../../components/Category/CategorySidebar.jsx";
 import CategoryDropdown from "../../components/Category/CategoryDropdown.jsx";
 import SearchBar from "../../components/SearchBar/SearchBar.jsx";
 import {jwtDecode} from "jwt-decode";
+import {useNavigate} from "react-router-dom";
 
 
 const ProductCatalog = () => {
@@ -17,6 +18,7 @@ const ProductCatalog = () => {
     const [selectedCategory, setSelectedCategory] = useState(null);
     const accessToken = localStorage.getItem("accessToken");
     const userEmail = jwtDecode (accessToken).sub;
+    const navigate = useNavigate();
 
     const fetchProducts = async (pageNum, categoryId = null) => {
         try {
@@ -129,7 +131,10 @@ const ProductCatalog = () => {
             {/* Product Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product) => (
+                    <div className="cursor-pointer"
+                    onClick={()=>navigate('/products/${product.id}')}>
                     <ProductCard key={product.id} product={product} addToCart={addToCart} email={userEmail} />
+                    </div>
                 ))}
             </div>
 

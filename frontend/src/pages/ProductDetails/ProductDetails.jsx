@@ -1,0 +1,106 @@
+import React, { useEffect, useState } from "react";
+import { useParams, Link } from "react-router-dom";
+import axios from "axios";
+import ProductCard from "../CatalogList/ProductCard.jsx"; // Importing your ProductCard component
+
+const ProductDetail = ({ addToCart }) => {
+    const { id } = useParams();
+    const [product, setProduct] = useState(null);
+    const [allProducts, setAllProducts] = useState([]); // For storing all products
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        axios.get(`http://localhost:8080/api/products/${id}`, {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            },
+        })
+            .then(response => {
+                setProduct(response.data);
+                setLoading(false);
+            })
+            .catch(err => {
+                setError("Failed to load product details.");
+                setLoading(false);
+            });
+
+        // Fetch all products (instead of filtering by category)
+        axios.get("http://localhost:8080/api/products", {
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+            }
+        })
+            .then(response => {
+                setAllProducts(response.data.content);
+            })
+            .catch(err => {
+                console.error("Failed to load all products", err);
+            });
+    }, [id]);
+
+    if (loading) return <div className="text-center py-10 text-gray-500">Loading...</div>;
+    if (error) return <div className="text-center py-10 text-red-500">{error}</div>;
+
+    return (
+        <div className=" mx-auto px-4 md:px-8 lg:px-16 py-12 bg-[#F5E6CA]">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {/* Product Image */}
+                <div className="bg-white rounded-lg shadow-lg p-4">
+                    <img src={product.imageUrl} alt={product.name} className="w-full h-96 object-cover rounded-lg" />
+                </div>
+
+                {/* Product Details */}
+                <div className="space-y-6">
+                    <h1 className="text-3xl font-bold text-gray-800">{product.name}</h1>
+                    <p className="text-gray-600 text-lg">{product.description}</p>
+                    <p className="text-2xl font-semibold text-[#D4A373]">Rs. {product.price.toFixed(2)}</p>
+
+                    {/* Stock Indicator */}
+                    <p className={`text-lg font-medium ${product.stock > 0 ? "text-green-600" : "text-red-600"}`}>
+                        {product.stock > 0 ? "In Stock" : "Out of Stock"}
+                    </p>
+
+                    {/* Action Buttons */}
+                    <div className="flex space-x-4">
+                        <button
+                            className="bg-[#8D6E63] text-white px-6 py-3 rounded-lg hover:bg-[#5D4037] transition"
+                            disabled={product.stock === 0}
+                            onClick={() => addToCart(product.id)}
+                        >
+                            {product.stock > 0 ? "Add to Cart" : "Sold Out"}
+                        </button>
+
+                        {product.stock === 0 && (
+                            <button
+                                className="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg cursor-not-allowed"
+                            >
+                                Notify Me
+                            </button>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            {/* Discover More Items Section */}
+            <div className="mt-12">
+                <h2 className="text-2xl font-bold text-gray-800 mb-6">Discover More Items</h2>
+                <div className="flex overflow-x-auto space-x-4 py-4">
+                    {allProducts.map(product => (
+                        <div key={product.id} className="flex-shrink-0 w-64">
+                            <Link to={`/products/${product.id}`}>
+                                <ProductCard
+                                    product={product}
+                                    addToCart={addToCart}
+                                    email={product.email}
+                                />
+                            </Link>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default ProductDetail;
