@@ -90,6 +90,7 @@ const ProductDetail = ({ addToCart }) => {
                         <div key={product.id} className="flex-shrink-0 w-64">
                             <Link to={`/products/${product.id}`}>
                                 <ProductCard
+                                    key={product.id}
                                     product={product}
                                     addToCart={addToCart}
                                     email={product.email}
