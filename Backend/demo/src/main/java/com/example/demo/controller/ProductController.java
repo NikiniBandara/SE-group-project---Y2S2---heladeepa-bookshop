@@ -23,5 +23,11 @@ public class ProductController {
         Pageable pageable = PageRequest.of(page, size);
         return productService.getAllProducts(pageable);
     }
+
+    @GetMapping("/{id}")
+    public Product getProductById(@PathVariable Long id) {
+        return productService.getProductById(id);
+    }
+
 }
 
