@@ -6,7 +6,7 @@ import CategoryDropdown from "../../components/Category/CategoryDropdown.jsx";
 import SearchBar from "../../components/SearchBar/SearchBar.jsx";
 import {jwtDecode} from "jwt-decode";
 import {useNavigate} from "react-router-dom";
-
+import FilterSidebar from "../../components/Filter/FilterSidebar.jsx";
 
 const ProductCatalog = () => {
     const [products, setProducts] = useState([]);
@@ -93,12 +93,20 @@ const ProductCatalog = () => {
                         ? `Category: ${categories.find((cat) => cat.id === selectedCategory)?.name}`
                         : "Explore Our Collection"}
                 </h2>
-                <button
-                    onClick={() => setIsSidebarOpen(true)}
-                    className="hidden sm:block bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
+                <div className="flex space-x-4 mt-4 sm:mt-0">
+                    <button
+                        onClick={() => setIsSidebarOpen(true)}
+                        className="hidden sm:block bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
+                    >
+                        Browse Categories
+                    </button>
+                    <button
+                    onClick={() => setIsFilterSidebarOpen(true)}
+                    className="bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
                 >
-                    Browse Categories
+                    Filters
                 </button>
+                </div>
             </div>
 
             {/* Mobile Dropdown */}

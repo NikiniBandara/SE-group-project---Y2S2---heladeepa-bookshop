@@ -42,6 +42,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+                        .requestMatchers("/api/products/**").permitAll() // Allow access to product endpoints
+                        .requestMatchers("/api/filters/**").permitAll() // Allow access to filter endpoints
+                        .requestMatchers("/api/search/**").permitAll() // Allow access to search endpoints
                         .anyRequest().authenticated()
                 ).addFilterBefore(jwtAuthenticationFilter , UsernamePasswordAuthenticationFilter.class);
 

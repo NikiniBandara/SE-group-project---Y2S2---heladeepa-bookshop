@@ -7,7 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
@@ -19,6 +19,48 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
             "OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Product> searchProducts(String keyword);
 
+
+    // New methods for filtering
+    
+    // Filter by price range
+    Page<Product> findByPriceBetween(double minPrice, double maxPrice, Pageable pageable);
+    
+    // Filter by category
+    Page<Product> findByCategory_Id(Long categoryId, Pageable pageable);
+    
+    // Filter by author
+    Page<Product> findByAuthorContainingIgnoreCase(String author, Pageable pageable);
+    
+    // Filter by publisher
+    Page<Product> findByPublisherContainingIgnoreCase(String publisher, Pageable pageable);
+    
+    // Filter by availability (in stock)
+    Page<Product> findByStockGreaterThan(int stock, Pageable pageable);
+    
+    // Combined filters with dynamic query
+    @Query("SELECT p FROM Product p WHERE " +
+           "(:minPrice IS NULL OR p.price >= :minPrice) AND " +
+           "(:maxPrice IS NULL OR p.price <= :maxPrice) AND " +
+           "(:categoryId IS NULL OR p.category.id = :categoryId) AND " +
+           "(:author IS NULL OR LOWER(p.author) LIKE LOWER(CONCAT('%', :author, '%'))) AND " +
+           "(:publisher IS NULL OR LOWER(p.publisher) LIKE LOWER(CONCAT('%', :publisher, '%'))) AND " +
+           "(:inStock IS NULL OR (p.stock > 0 AND :inStock = true) OR (p.stock = 0 AND :inStock = false))")
+    Page<Product> findProductsWithFilters(
+            @Param("minPrice") Double minPrice,
+            @Param("maxPrice") Double maxPrice,
+            @Param("categoryId") Long categoryId,
+            @Param("author") String author,
+            @Param("publisher") String publisher,
+            @Param("inStock") Boolean inStock,
+            Pageable pageable);
+    
+    // Get distinct authors for filter dropdown
+    @Query("SELECT DISTINCT p.author FROM Product p WHERE p.author IS NOT NULL ORDER BY p.author")
+    List<String> findDistinctAuthors();
+    
+    // Get distinct publishers for filter dropdown
+    @Query("SELECT DISTINCT p.publisher FROM Product p WHERE p.publisher IS NOT NULL ORDER BY p.publisher")
+    List<String> findDistinctPublishers();
 
 
 }
