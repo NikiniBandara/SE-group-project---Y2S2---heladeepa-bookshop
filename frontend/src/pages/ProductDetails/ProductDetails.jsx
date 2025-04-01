@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
-import ProductCard from "../CatalogList/ProductCard.jsx"; // Importing your ProductCard component
+import ProductCard from "../CatalogList/ProductCard.jsx";
+import {jwtDecode} from "jwt-decode";
 
 const ProductDetail = ({ addToCart }) => {
     const { id } = useParams();
@@ -9,6 +10,22 @@ const ProductDetail = ({ addToCart }) => {
     const [allProducts, setAllProducts] = useState([]); // For storing all products
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const token = localStorage.getItem("accessToken");
+    const userEmail = jwtDecode(token).sub;
+
+        const handleAddToCart = async (productId) => {
+            try {
+                await axios.post("http://localhost:8080/api/cart/add", null, {
+                    params: { productId, quantity: 1, email:userEmail },
+                    headers: {
+                        "Authorization": "Bearer " + localStorage.getItem("accessToken"),
+                    }
+                });
+                alert("Successfully added to cart");
+            } catch (err) {
+                console.error("Error adding to cart", err);
+            }
+        };
 
     useEffect(() => {
         axios.get(`http://localhost:8080/api/products/${id}`, {
