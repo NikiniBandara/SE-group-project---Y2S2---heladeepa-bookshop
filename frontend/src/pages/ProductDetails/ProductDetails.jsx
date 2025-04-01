@@ -3,6 +3,9 @@ import { useParams, Link } from "react-router-dom";
 import axios from "axios";
 import ProductCard from "../CatalogList/ProductCard.jsx";
 import {jwtDecode} from "jwt-decode";
+import WishlistHeart from "../../components/Buttons/WishlistHeart.jsx";
+import NotifyMeButton from "../../components/Buttons/NotifyMeButton.jsx";
+
 
 const ProductDetail = () => {
     const { id } = useParams();
@@ -79,22 +82,25 @@ const ProductDetail = () => {
                     </p>
 
                     {/* Action Buttons */}
-                    <div className="flex space-x-4">
-                        <button
-                            className="bg-[#8D6E63] text-white px-6 py-3 rounded-lg hover:bg-[#5D4037] transition"
-                            disabled={product.stock === 0}
-                            onClick={() => addToCart(product.id)}
-                        >
-                            {product.stock > 0 ? "Add to Cart" : "Sold Out"}
-                        </button>
-
-                        {product.stock === 0 && (
+                    <div className="space-y-4">
+                        <div className="flex flex-col md:flex-row md:items-center gap-2">
                             <button
-                                className="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg cursor-not-allowed"
+                                className="bg-[#8D6E63] text-white px-6 py-3 rounded-lg hover:bg-[#5D4037] transition w-full md:w-auto"
+                                disabled={product.stock === 0}
+                                onClick={() => addToCart(product.id)}
                             >
-                                Notify Me
+                                {product.stock > 0 ? "Add to Cart" : "Sold Out"}
                             </button>
-                        )}
+
+                            {product.stock === 0 && (
+                                <div className="w-full md:w-auto">
+                                    <NotifyMeButton productId={product.id} email={userEmail}/>
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex justify-start">
+                            <WishlistHeart productId={product.id} email={userEmail} />
+                        </div>
                     </div>
                 </div>
             </div>
