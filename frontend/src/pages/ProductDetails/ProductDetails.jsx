@@ -4,7 +4,7 @@ import axios from "axios";
 import ProductCard from "../CatalogList/ProductCard.jsx";
 import {jwtDecode} from "jwt-decode";
 
-const ProductDetail = ({ addToCart }) => {
+const ProductDetail = () => {
     const { id } = useParams();
     const [product, setProduct] = useState(null);
     const [allProducts, setAllProducts] = useState([]); // For storing all products
@@ -13,7 +13,7 @@ const ProductDetail = ({ addToCart }) => {
     const token = localStorage.getItem("accessToken");
     const userEmail = jwtDecode(token).sub;
 
-        const handleAddToCart = async (productId) => {
+        const addToCart = async (productId) => {
             try {
                 await axios.post("http://localhost:8080/api/cart/add", null, {
                     params: { productId, quantity: 1, email:userEmail },
@@ -122,3 +122,4 @@ const ProductDetail = ({ addToCart }) => {
 };
 
 export default ProductDetail;
+
