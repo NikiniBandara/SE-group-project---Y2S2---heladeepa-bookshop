@@ -8,7 +8,7 @@ import Test from "../components/Test.jsx";
 import Cart from "../pages/Cart/Cart.jsx";
 import MainLayout from "../MainLayout.jsx";
 import ProductDetail from "../pages/ProductDetails/ProductDetails.jsx";
-
+import Wishlist from "../pages/Wishlist/Wishlist.jsx";
 
 const AppRoutes = () => {
     return (
@@ -24,6 +24,7 @@ const AppRoutes = () => {
                     <Route path="/test" element={<Test />} />
                     <Route path="/cart" element={<Cart />} />
                     <Route path="/products/:id" element={<ProductDetail/>}/>
+                    <Route path="/wishlist" element={<Wishlist />} />
                 </Route>
             </Routes>
         </Router>

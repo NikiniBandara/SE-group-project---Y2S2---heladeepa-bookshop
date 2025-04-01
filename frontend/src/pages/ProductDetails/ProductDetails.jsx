@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
 import ProductCard from "../CatalogList/ProductCard.jsx"; // Importing your ProductCard component
+import WishlistHeart from "../../components/Buttons/WishlistHeart.jsx";
+import { jwtDecode } from "jwt-decode";
+
 
 const ProductDetail = ({ addToCart }) => {
     const { id } = useParams();
@@ -9,6 +12,7 @@ const ProductDetail = ({ addToCart }) => {
     const [allProducts, setAllProducts] = useState([]); // For storing all products
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const userEmail = jwtDecode(localStorage.getItem("accessToken")).sub;
 
     useEffect(() => {
         axios.get(`http://localhost:8080/api/products/${id}`, {
@@ -70,6 +74,8 @@ const ProductDetail = ({ addToCart }) => {
                         >
                             {product.stock > 0 ? "Add to Cart" : "Sold Out"}
                         </button>
+
+                        <WishlistHeart productId={product.id} email={userEmail} />
 
                         {product.stock === 0 && (
                             <button

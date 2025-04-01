@@ -1,6 +1,8 @@
 import React from "react";
 import NotifyMeButton from "../../components/Buttons/NotifyMeButton.jsx";
 import {useNavigate} from "react-router-dom";
+import WishlistHeart from "../../components/Buttons/WishlistHeart.jsx";
+
 
 const ProductCard = ({ product , addToCart , email}) => {
     const navigate = useNavigate();
@@ -16,10 +18,15 @@ const ProductCard = ({ product , addToCart , email}) => {
                     }`}>
                 {product.stock > 0 ? "In Stock" : "Out of Stock"}
             </span>
-                {product.stock===0 &&(
-                    <div className="absolute top-2 right-2">
-                        <NotifyMeButton productId={product.id} email={email} />
-                    </div>
+            
+                <div className="absolute top-2 right-2">
+                    <WishlistHeart productId={product.id} email={email} />
+                </div>
+        
+                {product.stock===0 && (
+                <div className="absolute top-2 right-12"> {/* Moved to make room for heart */}
+                    <NotifyMeButton productId={product.id} email={email} />
+                </div>
                 )}
             </div>
 
