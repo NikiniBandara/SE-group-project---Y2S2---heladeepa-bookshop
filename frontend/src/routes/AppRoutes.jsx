@@ -7,21 +7,22 @@ import Login from "../pages/Login/Login.jsx";
 import Test from "../components/Test.jsx";
 import Cart from "../pages/Cart/Cart.jsx";
 import MainLayout from "../MainLayout.jsx";
-
+import AdminPromotionsPanel from "../pages/Promotions/AdminPromotionsPanel.jsx"; // ✅ Import Admin Panel
 
 const AppRoutes = () => {
     return (
         <Router>
             <Routes>
+                <Route path="/forget-password" element={<ForgetPasswordFlow />} />
+                <Route path="/register" element={<RegisterScreen />} />
+                <Route path="/" element={<Login />} />
+                <Route path="/verify" element={<VerifyScreen />} /> {/* ✅ Add Verify Route */}
 
-                    <Route path="/forget-password" element={<ForgetPasswordFlow />} />
-                    <Route path="/register" element={<RegisterScreen />} />
-                    <Route path="/" element={<Login/>}/>
-                    <Route path="/verify" element={<VerifyScreen />} /> {/* ✅ Add Verify Route */}
                 <Route element={<MainLayout />}>
                     <Route path="/products" element={<ProductCatalog />} />
                     <Route path="/test" element={<Test />} />
                     <Route path="/cart" element={<Cart />} />
+                    <Route path="/promotions" element={<AdminPromotionsPanel />} />
                 </Route>
             </Routes>
         </Router>
