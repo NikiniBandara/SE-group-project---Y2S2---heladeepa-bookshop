@@ -15,6 +15,8 @@ public class Product {
     private String imageUrl;
     private double price;
     private int stock;
+    private String author;      // Added field for author
+    private String publisher;   // Added field for publisher
 
 
     @ManyToOne
@@ -32,6 +34,8 @@ public class Product {
         this.imageUrl = imageUrl;
         this.price = price;
         this.stock = stock;
+        this.author = author;
+        this.publisher = publisher;
         this.category = category;
     }
 
@@ -83,6 +87,13 @@ public class Product {
     public void setStock(int stock) {
         this.stock = stock;
     }
+
+    public String getAuthor() { return author; }
+    public void setAuthor(String author) { this.author = author; }
+
+    public String getPublisher() { return publisher; }
+    public void setPublisher(String publisher) { this.publisher = publisher; }
+
 
     public Category getCategory() {
         return category;
