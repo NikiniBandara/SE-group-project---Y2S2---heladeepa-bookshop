@@ -25,7 +25,7 @@ const ProductCard = ({ product , addToCart , email}) => {
         
                 {product.stock===0 && (
                 <div className="absolute top-2 right-12"> {/* Moved to make room for heart */}
-                    <NotifyMeButton productId={product.id} email={email} />
+                    <NotifyMeButton productId={product.id} email={email} isIcon={true} />
                 </div>
                 )}
             </div>

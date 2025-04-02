@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { Bell } from "lucide-react";
 
-const NotifyMeButton = ({ productId, email }) => {
+const NotifyMeButton = ({ productId, email, isIcon = false }) => {
     const [isSubscribed, setIsSubscribed] = useState(false);
     const [showNotification, setShowNotification] = useState(false);
+    const [subNotifi, setSubNotifi] = useState(false);
     const token = localStorage.getItem("accessToken");
-    const location = useLocation(); // Get current route
-    const [subNotifi , setSubNotifi] = useState(false);
 
     // Function to handle subscription
     const subscribeForNotification = async () => {
@@ -31,17 +29,13 @@ const NotifyMeButton = ({ productId, email }) => {
     };
 
     const handleSubscribeClick = async () => {
-        console.log("Subscribe");
         if (!isSubscribed) {
             await subscribeForNotification();
-        }else {
+        } else {
             setSubNotifi(true);
-            setTimeout(()=> setSubNotifi(false), 3000);
+            setTimeout(() => setSubNotifi(false), 3000);
         }
     };
-
-    // Check if the current route is a product detail page
-    const isProductPage = location.pathname === `/products/${productId}`;
 
     return (
         <>
@@ -56,14 +50,7 @@ const NotifyMeButton = ({ productId, email }) => {
                 </div>
             )}
 
-            {isProductPage ? (
-                <button
-                    onClick={handleSubscribeClick}
-                    className="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg w-full md:w-auto"
-                >
-                    Notify Me
-                </button>
-            ) : (
+            {isIcon ? (
                 <button onClick={handleSubscribeClick} className="focus:outline-none">
                     <Bell
                         size={30}
@@ -71,6 +58,13 @@ const NotifyMeButton = ({ productId, email }) => {
                             isSubscribed ? "text-green-500 animate-shake" : "text-gray-500 hover:text-gray-700"
                         }`}
                     />
+                </button>
+            ) : (
+                <button
+                    onClick={handleSubscribeClick}
+                    className="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg w-full md:w-auto"
+                >
+                    Notify Me
                 </button>
             )}
 

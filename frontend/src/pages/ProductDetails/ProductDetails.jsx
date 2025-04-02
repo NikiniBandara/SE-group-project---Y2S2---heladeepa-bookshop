@@ -73,10 +73,16 @@ const ProductDetail = () => {
         <>
             <div className=" mx-auto px-4 md:px-8 lg:px-16 py-12 bg-[#F5E6CA]">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    {/* Product Image */}
-                    <div className="bg-white rounded-lg shadow-lg p-4">
+                    {/* Product Image with WishlistHeart */}
+                    <div className="relative bg-white rounded-lg shadow-lg p-4">
                         <img src={product.imageUrl} alt={product.name} className="w-full h-96 object-cover rounded-lg" />
+
+                        {/* Wishlist Button Positioned at Top-Right */}
+                        <div className="absolute top-4 right-4">
+                            <WishlistHeart productId={product.id} email={userEmail} />
+                        </div>
                     </div>
+
 
                     {/* Product Details */}
                     <div className="space-y-6">
@@ -99,10 +105,10 @@ const ProductDetail = () => {
                                 {product.stock > 0 ? "Add to Cart" : "Sold Out"}
                             </button>
 
-                            <WishlistHeart productId={product.id} email={userEmail} />
+                            {/*<WishlistHeart productId={product.id} email={userEmail} />*/}
 
                             {product.stock === 0 && (
-                                <NotifyMeButton productId={product.id} email={userEmail}/>
+                                <NotifyMeButton productId={product.id} email={userEmail} isIcon={false}/>
                             )}
                         </div>
                     </div>
