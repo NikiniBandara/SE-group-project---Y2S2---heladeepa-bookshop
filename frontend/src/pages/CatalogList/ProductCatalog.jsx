@@ -148,7 +148,8 @@ const ProductCatalog = () => {
                 {products.map((product) => (
                     <div className="cursor-pointer"
                          key={product.id}
-                    onClick={()=>navigate(`/products/${product.id}`)}>
+                    // onClick={()=>navigate(`/products/${product.id}`)}>
+                        >
                     <ProductCard key={product.id} product={product} addToCart={addToCart} email={userEmail} />
                     </div>
                 ))}
