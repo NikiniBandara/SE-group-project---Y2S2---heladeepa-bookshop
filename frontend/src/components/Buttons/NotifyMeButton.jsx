@@ -1,12 +1,14 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import axios from "axios";
 import { Bell } from "lucide-react";
 
 const NotifyMeButton = ({ productId, email }) => {
     const [isSubscribed, setIsSubscribed] = useState(false);
-    const [isAnimating, setIsAnimating] = useState(false);
-    const [showNotification, setShowNotification] = useState(false); // New state for popup
+    const [showNotification, setShowNotification] = useState(false);
     const token = localStorage.getItem("accessToken");
+    const location = useLocation(); // Get current route
+    const [subNotifi , setSubNotifi] = useState(false);
 
     // Function to handle subscription
     const subscribeForNotification = async () => {
@@ -21,49 +23,57 @@ const NotifyMeButton = ({ productId, email }) => {
                 }
             );
             setIsSubscribed(true);
-            setShowNotification(true); // Show notification
-
-            // Hide the notification after 3 seconds
-            setTimeout(() => {
-                setShowNotification(false);
-            }, 3000);
+            setShowNotification(true);
+            setTimeout(() => setShowNotification(false), 3000);
         } catch (error) {
             console.error("Error subscribing for notifications", error);
         }
     };
 
-    // Handle click action
     const handleSubscribeClick = async () => {
-        setIsAnimating(true);
-        setTimeout(() => setIsAnimating(false), 300);
-
+        console.log("Subscribe");
         if (!isSubscribed) {
             await subscribeForNotification();
+        }else {
+            setSubNotifi(true);
+            setTimeout(()=> setSubNotifi(false), 3000);
         }
     };
 
+    // Check if the current route is a product detail page
+    const isProductPage = location.pathname === `/products/${productId}`;
+
     return (
         <>
-            {/* Notification Popup */}
             {showNotification && (
-                <div className="fixed top-5 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md transition-opacity duration-300">
+                <div className="z-999 fixed top-5 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md transition-opacity duration-300">
                     You will receive an email when this item is available again.
                 </div>
             )}
+            {subNotifi && (
+                <div className="z-50 fixed top-5 left-1/2 transform -translate-x-1/2 bg-green-500 text-white px-4 py-2 rounded-lg shadow-md transition-opacity duration-300">
+                    You already subscribed to this product.
+                </div>
+            )}
 
-            {/* Notify Me Button */}
-            <button onClick={handleSubscribeClick} className="focus:outline-none" disabled={isSubscribed}>
-                <Bell
-                    size={30}
-                    className={`transition-all duration-300 ${
-                        isAnimating ? "scale-125" : "scale-100"
-                    } ${
-                        isSubscribed ? "text-green-500 animate-shake" : "text-gray-500 hover:text-gray-700"
-                    }`}
-                />
-            </button>
+            {isProductPage ? (
+                <button
+                    onClick={handleSubscribeClick}
+                    className="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg w-full md:w-auto"
+                >
+                    Notify Me
+                </button>
+            ) : (
+                <button onClick={handleSubscribeClick} className="focus:outline-none">
+                    <Bell
+                        size={30}
+                        className={`transition-all duration-300 ${
+                            isSubscribed ? "text-green-500 animate-shake" : "text-gray-500 hover:text-gray-700"
+                        }`}
+                    />
+                </button>
+            )}
 
-            {/* Tailwind CSS Keyframe Animation */}
             <style>
                 {`
                 @keyframes shake {

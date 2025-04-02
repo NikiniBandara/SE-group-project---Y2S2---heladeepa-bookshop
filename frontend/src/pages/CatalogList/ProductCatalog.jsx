@@ -16,6 +16,7 @@ const ProductCatalog = () => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
     const accessToken = localStorage.getItem("accessToken");
     const userEmail = jwtDecode (accessToken).sub;
     const navigate = useNavigate();
@@ -118,6 +119,12 @@ const ProductCatalog = () => {
                     Categories ▼
                 </span>
             </div>
+            <FilterSidebar
+                isOpen={isFilterSidebarOpen}
+                setIsOpen={setIsFilterSidebarOpen}
+                setProducts={setProducts}
+                setTotalPages={setTotalPages}
+                />
 
             {/* Sidebar for Desktop */}
             <CategorySidebar

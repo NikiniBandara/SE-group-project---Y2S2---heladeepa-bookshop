@@ -1,18 +1,41 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axios from "axios";
-import ProductCard from "../CatalogList/ProductCard.jsx"; // Importing your ProductCard component
+
+
+
+import ProductCard from "../CatalogList/ProductCard.jsx";
+import {jwtDecode} from "jwt-decode";
 import WishlistHeart from "../../components/Buttons/WishlistHeart.jsx";
-import { jwtDecode } from "jwt-decode";
+import NotifyMeButton from "../../components/Buttons/NotifyMeButton.jsx";
 
 
-const ProductDetail = ({ addToCart }) => {
+
+const ProductDetail = () => {
     const { id } = useParams();
     const [product, setProduct] = useState(null);
     const [allProducts, setAllProducts] = useState([]); // For storing all products
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
-    const userEmail = jwtDecode(localStorage.getItem("accessToken")).sub;
+
+
+    const token = localStorage.getItem("accessToken");
+    const userEmail = jwtDecode(token).sub;
+
+        const addToCart = async (productId) => {
+            try {
+                await axios.post("http://localhost:8080/api/cart/add", null, {
+                    params: { productId, quantity: 1, email:userEmail },
+                    headers: {
+                        "Authorization": "Bearer " + localStorage.getItem("accessToken"),
+                    }
+                });
+                alert("Successfully added to cart");
+            } catch (err) {
+                console.error("Error adding to cart", err);
+            }
+        };
+
 
     useEffect(() => {
         axios.get(`http://localhost:8080/api/products/${id}`, {
@@ -66,7 +89,7 @@ const ProductDetail = ({ addToCart }) => {
                     </p>
 
                     {/* Action Buttons */}
-                    <div className="flex space-x-4">
+<div className="flex space-x-4 items-center">
                         <button
                             className="bg-[#8D6E63] text-white px-6 py-3 rounded-lg hover:bg-[#5D4037] transition"
                             disabled={product.stock === 0}
@@ -78,12 +101,26 @@ const ProductDetail = ({ addToCart }) => {
                         <WishlistHeart productId={product.id} email={userEmail} />
 
                         {product.stock === 0 && (
-                            <button
-                                className="bg-gray-300 text-gray-700 px-6 py-3 rounded-lg cursor-not-allowed"
-                            >
-                                Notify Me
-                            </button>
+                            <NotifyMeButton productId={product.id} email={userEmail}/>
                         )}
+                    </div>
+                            <button
+                                className="bg-[#8D6E63] text-white px-6 py-3 rounded-lg hover:bg-[#5D4037] transition w-full md:w-auto"
+                                disabled={product.stock === 0}
+                                onClick={() => addToCart(product.id)}
+                            >
+                                {product.stock > 0 ? "Add to Cart" : "Sold Out"}
+                            </button>
+
+                            {product.stock === 0 && (
+                                <div className="w-full md:w-auto">
+                                    <NotifyMeButton productId={product.id} email={userEmail}/>
+                                </div>
+                            )}
+                        </div>
+                        <div className="flex justify-start">
+                            <WishlistHeart productId={product.id} email={userEmail} />
+                        </div>
                     </div>
                 </div>
             </div>
