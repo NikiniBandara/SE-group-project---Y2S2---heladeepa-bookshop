@@ -45,6 +45,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/products/**").permitAll() // Allow access to product endpoints
                         .requestMatchers("/api/filters/**").permitAll() // Allow access to filter endpoints
                         .requestMatchers("/api/search/**").permitAll() // Allow access to search endpoints
+                        .requestMatchers("/api/wishlist/**").authenticated() // Ensure user is authenticated for wishlist operations
                         .anyRequest().authenticated()
                 ).addFilterBefore(jwtAuthenticationFilter , UsernamePasswordAuthenticationFilter.class);
 
