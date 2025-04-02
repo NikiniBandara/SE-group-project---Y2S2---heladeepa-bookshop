@@ -1,7 +1,13 @@
 import React from "react";
+import NotifyMeButton from "../../components/Buttons/NotifyMeButton.jsx";
+import {useNavigate} from "react-router-dom";
+import WishlistHeart from "../../components/Buttons/WishlistHeart.jsx";
 
-const ProductCard = ({ product , addToCart }) => (
-    <div className="bg-white rounded-xl shadow-lg p-4 transition-transform transform hover:-translate-y-2 hover:shadow-xl">
+
+const ProductCard = ({ product , addToCart , email}) => {
+    const navigate = useNavigate();
+    return(
+    <div className="bg-white rounded-xl shadow-lg p-4 transition-transform transform hover:-translate-y-2 hover:shadow-xl h-full min-h-[320px]">
             {/* Book Cover */}
             <div className="relative">
                 <img src={product.imageUrl} alt={product.name} className="w-full h-48 object-contain rounded-lg" />
@@ -12,6 +18,16 @@ const ProductCard = ({ product , addToCart }) => (
                     }`}>
                 {product.stock > 0 ? "In Stock" : "Out of Stock"}
             </span>
+            
+                <div className="absolute top-2 right-2">
+                    <WishlistHeart productId={product.id} email={email} />
+                </div>
+        
+                {product.stock===0 && (
+                <div className="absolute top-2 right-12"> {/* Moved to make room for heart */}
+                    <NotifyMeButton productId={product.id} email={email} isIcon={true} />
+                </div>
+                )}
             </div>
 
             {/* Book Details */}
@@ -32,11 +48,12 @@ const ProductCard = ({ product , addToCart }) => (
                     </button>
                     <button
                         className="text-[#8D6E63] font-semibold hover:underline"
+                        onClick={()=> navigate(`/products/${product.id}`)}
                     >
                             View Details
                     </button>
             </div>
     </div>
-);
-
+    );
+}
 export default ProductCard;

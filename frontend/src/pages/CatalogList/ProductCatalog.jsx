@@ -5,7 +5,8 @@ import CategorySidebar from "../../components/Category/CategorySidebar.jsx";
 import CategoryDropdown from "../../components/Category/CategoryDropdown.jsx";
 import SearchBar from "../../components/SearchBar/SearchBar.jsx";
 import {jwtDecode} from "jwt-decode";
-
+import {useNavigate} from "react-router-dom";
+import FilterSidebar from "../../components/Filter/FilterSidebar.jsx";
 
 const ProductCatalog = () => {
     const [products, setProducts] = useState([]);
@@ -15,8 +16,10 @@ const ProductCatalog = () => {
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [categories, setCategories] = useState([]);
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
     const accessToken = localStorage.getItem("accessToken");
     const userEmail = jwtDecode (accessToken).sub;
+    const navigate = useNavigate();
 
     const fetchProducts = async (pageNum, categoryId = null) => {
         try {
@@ -91,12 +94,20 @@ const ProductCatalog = () => {
                         ? `Category: ${categories.find((cat) => cat.id === selectedCategory)?.name}`
                         : "Explore Our Collection"}
                 </h2>
-                <button
-                    onClick={() => setIsSidebarOpen(true)}
-                    className="hidden sm:block bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
+                <div className="flex space-x-4 mt-4 sm:mt-0">
+                    <button
+                        onClick={() => setIsSidebarOpen(true)}
+                        className="hidden sm:block bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
+                    >
+                        Browse Categories
+                    </button>
+                    <button
+                    onClick={() => setIsFilterSidebarOpen(true)}
+                    className="bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
                 >
-                    Browse Categories
+                    Filters
                 </button>
+                </div>
             </div>
 
             {/* Mobile Dropdown */}
@@ -108,6 +119,12 @@ const ProductCatalog = () => {
                     Categories ▼
                 </span>
             </div>
+            <FilterSidebar
+                isOpen={isFilterSidebarOpen}
+                setIsOpen={setIsFilterSidebarOpen}
+                setProducts={setProducts}
+                setTotalPages={setTotalPages}
+                />
 
             {/* Sidebar for Desktop */}
             <CategorySidebar
@@ -129,7 +146,12 @@ const ProductCatalog = () => {
             {/* Product Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product) => (
-                    <ProductCard key={product.id} product={product} addToCart={addToCart} />
+                    <div className="cursor-pointer"
+                         key={product.id}
+                    // onClick={()=>navigate(`/products/${product.id}`)}>
+                        >
+                    <ProductCard key={product.id} product={product} addToCart={addToCart} email={userEmail} />
+                    </div>
                 ))}
             </div>
 
