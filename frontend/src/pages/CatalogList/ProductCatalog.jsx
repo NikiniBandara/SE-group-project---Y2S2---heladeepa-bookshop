@@ -4,12 +4,13 @@ import ProductCard from "./ProductCard.jsx";
 import CategorySidebar from "../../components/Category/CategorySidebar.jsx";
 import CategoryDropdown from "../../components/Category/CategoryDropdown.jsx";
 import SearchBar from "../../components/SearchBar/SearchBar.jsx";
-import {jwtDecode} from "jwt-decode";
-import {useNavigate} from "react-router-dom";
+import { jwtDecode } from "jwt-decode";
+import { useNavigate } from "react-router-dom";
 import FilterSidebar from "../../components/Filter/FilterSidebar.jsx";
 
 const ProductCatalog = () => {
     const [products, setProducts] = useState([]);
+    const [promotions, setPromotions] = useState([]);
     const [page, setPage] = useState(0);
     const [totalPages, setTotalPages] = useState(1);
     const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -18,7 +19,7 @@ const ProductCatalog = () => {
     const [selectedCategory, setSelectedCategory] = useState(null);
     const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
     const accessToken = localStorage.getItem("accessToken");
-    const userEmail = jwtDecode (accessToken).sub;
+    const userEmail = jwtDecode(accessToken).sub;
     const navigate = useNavigate();
 
     const fetchProducts = async (pageNum, categoryId = null) => {
@@ -39,19 +40,41 @@ const ProductCatalog = () => {
         }
     };
 
+    const fetchPromotions = async () => {
+        try {
+            const res = await axios.get("http://localhost:8080/api/promotions", {
+                headers: { Authorization: `Bearer ${accessToken}` },
+            });
+
+            // Filter only active promotions based on date and status
+            const currentDate = new Date();
+            const activePromotions = res.data.filter((promo) => {
+                const startDate = new Date(promo.startDate);
+                const endDate = new Date(promo.expiryDate);  // Use expiryDate for accurate end time
+                const isActive = promo.status === "ACTIVE";  // Check if status is ACTIVE
+                return isActive && currentDate >= startDate && currentDate <= endDate;
+            });
+
+            setPromotions(activePromotions);
+        } catch (err) {
+            console.error("Error fetching promotions", err);
+            setPromotions([]);  // Ensure empty promotions if an error occurs
+        }
+    };
+
     const addToCart = async (productId) => {
-            try {
-                await axios.post("http://localhost:8080/api/cart/add", null, {
-                    params: { productId, quantity: 1, email:userEmail },
-                    headers: {
-                        "Authorization": "Bearer " + localStorage.getItem("accessToken"),
-                    }
-                });
-                alert("Successfully added to cart");
-            } catch (err) {
-                console.error("Error adding to cart", err);
-            }
-        };
+        try {
+            await axios.post("http://localhost:8080/api/cart/add", null, {
+                params: { productId, quantity: 1, email: userEmail },
+                headers: {
+                    Authorization: `Bearer ${localStorage.getItem("accessToken")}`,
+                }
+            });
+            alert("Successfully added to cart");
+        } catch (err) {
+            console.error("Error adding to cart", err);
+        }
+    };
 
     const fetchCategories = async () => {
         try {
@@ -67,6 +90,7 @@ const ProductCatalog = () => {
     useEffect(() => {
         fetchProducts(page);
         fetchCategories();
+        fetchPromotions();
     }, [page]);
 
     const handleCategorySelect = (categoryId) => {
@@ -82,10 +106,48 @@ const ProductCatalog = () => {
     };
 
     return (
-
         <div className="min-h-screen bg-[#F5E6CA] p-6">
-
             <SearchBar />
+
+            {/* Promotion Banner */}
+            {promotions.length > 0 && (
+                <div className="bg-yellow-300 p-4 rounded-lg mb-6 shadow-md">
+                    <h3 className="text-lg font-bold text-center text-[#5D4037]">🔥 Ongoing Promotions 🔥</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
+                        {promotions.map((promo) => {
+                            const startDate = new Date(promo.startDate);
+                            console.log(startDate);
+                            const expiryDate = new Date(promo.expiryDate);
+                            console.log(expiryDate);
+                            const currentDate = new Date();
+                            console.log(currentDate);
+                            const remainingDays = Math.ceil((expiryDate - currentDate) / (1000 * 60 * 60 * 24));
+                            console.log(remainingDays);
+
+                            // Check for invalid date calculation
+                            if (isNaN(remainingDays)) {
+                                return (
+                                    <div key={promo.id} className="bg-white p-3 rounded-lg shadow-md">
+                                        <h4 className="font-semibold text-[#5D4037]">{promo.title}</h4>
+                                        <p className="text-sm text-gray-700">{promo.description}</p>
+                                        <p className="text-sm text-red-600">Invalid promotion dates</p>
+                                    </div>
+                                );
+                            }
+
+                            return (
+                                <div key={promo.id} className="bg-white p-3 rounded-lg shadow-md">
+                                    <h4 className="font-semibold text-[#5D4037]">{promo.title}</h4>
+                                    <p className="text-sm text-gray-700">{promo.description}</p>
+                                    <p className="text-sm font-semibold text-red-600">
+                                        {promo.discountPercentage}% OFF | Ends in {remainingDays} days
+                                    </p>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            )}
 
 
             <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
@@ -102,31 +164,15 @@ const ProductCatalog = () => {
                         Browse Categories
                     </button>
                     <button
-                    onClick={() => setIsFilterSidebarOpen(true)}
-                    className="bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
-                >
-                    Filters
-                </button>
+                        onClick={() => setIsFilterSidebarOpen(true)}
+                        className="bg-[#8D6E63] text-white px-4 py-2 rounded-lg shadow-md hover:bg-[#5D4037] transition"
+                    >
+                        Filters
+                    </button>
                 </div>
             </div>
 
-            {/* Mobile Dropdown */}
-            <div className="sm:hidden text-right mb-4">
-                <span
-                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                    className="text-[#8D6E63] font-semibold cursor-pointer"
-                >
-                    Categories ▼
-                </span>
-            </div>
-            <FilterSidebar
-                isOpen={isFilterSidebarOpen}
-                setIsOpen={setIsFilterSidebarOpen}
-                setProducts={setProducts}
-                setTotalPages={setTotalPages}
-                />
-
-            {/* Sidebar for Desktop */}
+            <FilterSidebar isOpen={isFilterSidebarOpen} setIsOpen={setIsFilterSidebarOpen} />
             <CategorySidebar
                 isOpen={isSidebarOpen}
                 setIsOpen={setIsSidebarOpen}
@@ -134,8 +180,6 @@ const ProductCatalog = () => {
                 selectedCategory={selectedCategory}
                 onSelectCategory={handleCategorySelect}
             />
-
-            {/* Dropdown for Mobile */}
             <CategoryDropdown
                 isOpen={isDropdownOpen}
                 categories={categories}
@@ -146,12 +190,7 @@ const ProductCatalog = () => {
             {/* Product Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
                 {products.map((product) => (
-                    <div className="cursor-pointer"
-                         key={product.id}
-                    // onClick={()=>navigate(`/products/${product.id}`)}>
-                        >
                     <ProductCard key={product.id} product={product} addToCart={addToCart} email={userEmail} />
-                    </div>
                 ))}
             </div>
 
