@@ -7,10 +7,11 @@ const AdminPromotionsPanel = () => {
     const [modalOpen, setModalOpen] = useState(false);
     const [editingPromo, setEditingPromo] = useState(null);
     const [formData, setFormData] = useState({
-        discount: "",
+        name: "",
+        discountPercentage: "",
         startDate: "",
         expiryDate: "",
-        products: "",
+        applicableProducts: "",
         status: "ACTIVE",
     });
 
@@ -20,15 +21,21 @@ const AdminPromotionsPanel = () => {
 
     const fetchPromotions = async () => {
         try {
-            const { data } = await axios.get("/api/promotions");
-            setPromotions(Array.isArray(data) ? data : []);
+            console.log("Fetching promotions..."); // Debugging
+
+            const response = await axios.get("http://localhost:8080/api/promotions");
+
+            console.log("Response received:", response); // Debugging
+
+            setPromotions(Array.isArray(response.data) ? response.data : []);
         } catch (error) {
+            console.error("Failed to fetch promotions:", error);
             message.error("Failed to fetch promotions.");
         }
     };
 
     const handleSave = async () => {
-        if (!formData.discount || !formData.startDate || !formData.expiryDate || !formData.products || !formData.status) {
+        if (!formData.name || !formData.discountPercentage || !formData.startDate || !formData.expiryDate || !formData.applicableProducts || !formData.status) {
             message.error("Please fill in all fields.");
             return;
         }
@@ -43,8 +50,10 @@ const AdminPromotionsPanel = () => {
             // Format the date fields
             const formattedData = {
                 ...formData,
+                discountPercentage: parseFloat(formData.discountPercentage),
                 startDate: new Date(formData.startDate).toISOString(),
                 expiryDate: new Date(formData.expiryDate).toISOString(),
+                applicableProducts: formData.applicableProducts.split(",").map((item) => item.trim()).join(", "), // Store as comma-separated
             };
 
             if (editingPromo) {
@@ -58,7 +67,7 @@ const AdminPromotionsPanel = () => {
             fetchPromotions();
             setModalOpen(false);
             setEditingPromo(null);
-            setFormData({ discount: "", startDate: "", expiryDate: "", products: "", status: "ACTIVE" });
+            setFormData({ name: "", discountPercentage: "", startDate: "", expiryDate: "", applicableProducts: "", status: "ACTIVE" });
         } catch (error) {
             message.error("Failed to save promotion.");
         }
@@ -88,6 +97,7 @@ const AdminPromotionsPanel = () => {
                 <table className="w-full border-collapse">
                     <thead className="bg-[#DFCB9B] text-[#B97B41]">
                     <tr>
+                        <th className="p-3 text-left">Name</th>
                         <th className="p-3 text-left">Discount</th>
                         <th className="p-3 text-left">Start Date</th>
                         <th className="p-3 text-left">Expiry Date</th>
@@ -99,10 +109,15 @@ const AdminPromotionsPanel = () => {
                     <tbody>
                     {promotions.length > 0 ? promotions.map((promo) => (
                         <tr key={promo.id} className="border-b bg-[#D4B57D] hover:bg-[#DFCB9B] transition-all duration-200">
+                            <td className="p-3">{promo.name}</td>
                             <td className="p-3">{promo.discountPercentage}%</td>
                             <td className="p-3">{new Date(promo.startDate).toLocaleDateString()}</td>
                             <td className="p-3">{new Date(promo.expiryDate).toLocaleDateString()}</td>
-                            <td className="p-3">{promo.applicableProducts}</td>
+                            <td className="p-3">
+                                {promo.applicableProducts.split(",").map((product, index) => (
+                                    <span key={index}>{product.trim()}{index < promo.applicableProducts.split(",").length - 1 && ", "}</span>
+                                ))}
+                            </td>
                             <td className="p-3">{promo.status}</td>
                             <td className="p-3 text-center">
                                 <button
@@ -110,10 +125,11 @@ const AdminPromotionsPanel = () => {
                                     onClick={() => {
                                         setEditingPromo(promo);
                                         setFormData({
-                                            discount: promo.discountPercentage,
+                                            name: promo.name,
+                                            discountPercentage: promo.discountPercentage,
                                             startDate: promo.startDate.split('T')[0],
                                             expiryDate: promo.expiryDate.split('T')[0],
-                                            products: promo.applicableProducts,
+                                            applicableProducts: promo.applicableProducts,
                                             status: promo.status,
                                         });
                                         setModalOpen(true);
@@ -129,7 +145,7 @@ const AdminPromotionsPanel = () => {
                                 </button>
                             </td>
                         </tr>
-                    )) : <tr><td colSpan="6" className="p-3 text-center">No promotions available.</td></tr>}
+                    )) : <tr><td colSpan="7" className="p-3 text-center">No promotions available.</td></tr>}
                     </tbody>
                 </table>
             </div>
@@ -142,57 +158,40 @@ const AdminPromotionsPanel = () => {
                         </h3>
 
                         <input
-                            type="number"
-                            className="w-full p-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-2 focus:ring-[#B97B41]"
-                            placeholder="Discount %"
-                            value={formData.discount}
-                            onChange={(e) => setFormData({ ...formData, discount: e.target.value })}
-                        />
-
-                        <input
-                            type="date"
-                            className="w-full p-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-2 focus:ring-[#B97B41]"
-                            value={formData.startDate}
-                            onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                        />
-
-                        <input
-                            type="date"
-                            className="w-full p-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-2 focus:ring-[#B97B41]"
-                            value={formData.expiryDate}
-                            onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
-                        />
-
-                        <input
                             type="text"
-                            className="w-full p-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-2 focus:ring-[#B97B41]"
-                            placeholder="Applicable Products"
-                            value={formData.products}
-                            onChange={(e) => setFormData({ ...formData, products: e.target.value })}
+                            className="w-full p-2 border border-gray-300 rounded-lg mb-2"
+                            placeholder="Promotion Name"
+                            value={formData.name}
+                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         />
 
-                        <select
-                            className="w-full p-2 border border-gray-300 rounded-lg mb-2 focus:outline-none focus:ring-2 focus:ring-[#B97B41]"
-                            value={formData.status}
-                            onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                        >
-                            <option value="ACTIVE">Active</option>
-                            <option value="INACTIVE">Inactive</option>
-                        </select>
+                        <input
+                            type="number"
+                            className="w-full p-2 border border-gray-300 rounded-lg mb-2"
+                            placeholder="Discount %"
+                            value={formData.discountPercentage}
+                            onChange={(e) => setFormData({ ...formData, discountPercentage: e.target.value })}
+                        />
+
+                        <input type="date" className="w-full p-2 border border-gray-300 rounded-lg mb-2"
+                               value={formData.startDate}
+                               onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+                        />
+
+                        <input type="date" className="w-full p-2 border border-gray-300 rounded-lg mb-2"
+                               value={formData.expiryDate}
+                               onChange={(e) => setFormData({ ...formData, expiryDate: e.target.value })}
+                        />
+
+                        <input type="text" className="w-full p-2 border border-gray-300 rounded-lg mb-2"
+                               placeholder="Applicable Products (comma-separated)"
+                               value={formData.applicableProducts}
+                               onChange={(e) => setFormData({ ...formData, applicableProducts: e.target.value })}
+                        />
 
                         <div className="flex justify-between mt-4">
-                            <button
-                                className="bg-[#B97B41] text-white px-4 py-2 rounded-lg hover:bg-[#C7995C] transition-all duration-300 cursor-pointer"
-                                onClick={handleSave}
-                            >
-                                Save
-                            </button>
-                            <button
-                                className="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-all duration-300 cursor-pointer"
-                                onClick={() => setModalOpen(false)}
-                            >
-                                Cancel
-                            </button>
+                            <button className="bg-[#B97B41] text-white px-4 py-2 rounded-lg" onClick={handleSave}>Save</button>
+                            <button className="bg-gray-400 text-white px-4 py-2 rounded-lg" onClick={() => setModalOpen(false)}>Cancel</button>
                         </div>
                     </div>
                 </div>

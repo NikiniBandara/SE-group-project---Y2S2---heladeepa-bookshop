@@ -16,7 +16,7 @@ const AppRoutes = () => {
                 <Route path="/forget-password" element={<ForgetPasswordFlow />} />
                 <Route path="/register" element={<RegisterScreen />} />
                 <Route path="/" element={<Login />} />
-                <Route path="/verify" element={<VerifyScreen />} /> {/* ✅ Add Verify Route */}
+                <Route path="/verify" element={<VerifyScreen />} />
 
                 <Route element={<MainLayout />}>
                     <Route path="/products" element={<ProductCatalog />} />

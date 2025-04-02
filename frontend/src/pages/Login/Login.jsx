@@ -35,17 +35,15 @@ const Login = () => {
 
         try {
           const decodedToken = jwtDecode(accessToken);
-
-          // Ensure role is a string, even if it's returned as an array
           const userRole = Array.isArray(decodedToken?.role) ? decodedToken?.role[0] : decodedToken?.role || "USER";
-
-          console.log("Decoded Role: ", userRole); // Log the decoded role
-
-          // Store role as a string (not as an array)
           localStorage.setItem("userRole", userRole);
 
-          // Set success message and show the popup
           setPopup({ message: "Login successful!", type: "success", visible: true });
+
+          // Auto-redirect after 2 seconds
+          setTimeout(() => {
+            navigate(userRole === "[ADMIN]" ? "/promotions" : "/products");
+          }, 2000);
         } catch (decodeError) {
           setPopup({ message: "Failed to decode token!", type: "error", visible: true });
         }
@@ -76,9 +74,10 @@ const Login = () => {
     }, 300); // Small delay to let the modal close animation finish
   };
 
+  // Smooth transition to Register Page
   const handleRegisterNavigation = (e) => {
     e.preventDefault();
-    navigate("/register");
+    setTimeout(() => navigate("/register"), 200); // Delayed transition
   };
 
   return (
@@ -125,6 +124,7 @@ const Login = () => {
                   />
                 </div>
 
+                {/* Forgot Password & Sign Up Links */}
                 <div className="flex justify-between text-sm text-[#6D4C41]">
                   <button
                       type="button"
@@ -155,6 +155,8 @@ const Login = () => {
                       Log in
                     </button>
                 )}
+
+
               </form>
             </div>
           </div>

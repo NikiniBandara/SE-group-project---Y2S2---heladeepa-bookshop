@@ -11,17 +11,23 @@ public class Promotion {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String name;
 
+    @Column(nullable = false)
     private double discountPercentage;
 
+    @Column(nullable = false)
     private LocalDateTime startDate;
 
+    @Column(nullable = false)
     private LocalDateTime expiryDate;
 
-    private String applicableProducts; // JSON format for storing product IDs
+    @Column(nullable = false, columnDefinition = "TEXT") // Store as JSON string
+    private String applicableProducts; // JSON format for product IDs
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Status status;
 
     public enum Status {
@@ -62,6 +68,9 @@ public class Promotion {
     }
 
     public void setDiscountPercentage(double discountPercentage) {
+        if (discountPercentage < 0 || discountPercentage > 100) {
+            throw new IllegalArgumentException("Discount must be between 0% and 100%");
+        }
         this.discountPercentage = discountPercentage;
     }
 
@@ -95,5 +104,14 @@ public class Promotion {
 
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    // Auto-validation before saving/updating
+    @PrePersist
+    @PreUpdate
+    private void validateDates() {
+        if (startDate != null && expiryDate != null && startDate.isAfter(expiryDate)) {
+            throw new IllegalArgumentException("Start date must be before expiry date.");
+        }
     }
 }

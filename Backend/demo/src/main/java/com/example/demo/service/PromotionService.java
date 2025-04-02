@@ -15,10 +15,9 @@ public class PromotionService {
     @Autowired
     private PromotionRepository promotionRepository;
 
-    // Fetch all promotions, ensuring an empty list is returned if none exist
+    // Fetch all promotions
     public List<Promotion> getAllPromotions() {
-        List<Promotion> promotions = promotionRepository.findAll();
-        return promotions != null ? promotions : List.of();
+        return promotionRepository.findAll();
     }
 
     // Fetch a single promotion by ID
@@ -37,7 +36,12 @@ public class PromotionService {
         if (promotion.getStartDate().isAfter(promotion.getExpiryDate())) {
             throw new IllegalArgumentException("Start date must be before expiry date");
         }
-        promotion.setStatus(Promotion.Status.ACTIVE);
+
+        // Set default status if not provided
+        if (promotion.getStatus() == null) {
+            promotion.setStatus(Promotion.Status.ACTIVE);
+        }
+
         return promotionRepository.save(promotion);
     }
 
@@ -49,6 +53,7 @@ public class PromotionService {
             promotion.setStartDate(updatedPromotion.getStartDate());
             promotion.setExpiryDate(updatedPromotion.getExpiryDate());
             promotion.setApplicableProducts(updatedPromotion.getApplicableProducts());
+            promotion.setStatus(updatedPromotion.getStatus()); // Allow status updates
             return promotionRepository.save(promotion);
         }).orElseThrow(() -> new IllegalArgumentException("Promotion with ID " + id + " not found"));
     }
@@ -61,14 +66,9 @@ public class PromotionService {
         promotionRepository.deleteById(id);
     }
 
-    // Remove expired promotions from the system, excluding those with status INACTIVE
+    // Remove expired promotions efficiently
     public void removeExpiredPromotions() {
-        List<Promotion> promotions = promotionRepository.findAll();
-        promotions.forEach(promotion -> {
-            if (promotion.getExpiryDate() != null && promotion.getExpiryDate().isBefore(LocalDateTime.now())
-                    && promotion.getStatus() == Promotion.Status.ACTIVE) {
-                promotionRepository.delete(promotion); // Delete expired promotions that are still active
-            }
-        });
+        List<Promotion> expiredPromotions = promotionRepository.findExpiredActivePromotions(LocalDateTime.now());
+        promotionRepository.deleteAll(expiredPromotions);
     }
 }
