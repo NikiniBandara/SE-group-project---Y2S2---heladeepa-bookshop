@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import { jwtDecode } from "jwt-decode";
 
 const pageVariants = {
   initial: { opacity: 0, y: 20 },
@@ -27,14 +28,25 @@ const Login = () => {
         body: JSON.stringify({ email, password }),
       });
 
-      if (response.status === 200) {
-        setPopup({ message: "Login successful!", type: "success", visible: true });
-        const data = await response.json();
+      const data = await response.json();
+      if (response.status === 200 && data.accessToken) {
         const accessToken = data.accessToken;
         localStorage.setItem("accessToken", accessToken);
 
-        // Auto-redirect after 2 seconds
-        setTimeout(() => navigate("/products"), 2000);
+        try {
+          const decodedToken = jwtDecode(accessToken);
+          const userRole = Array.isArray(decodedToken?.role) ? decodedToken?.role[0] : decodedToken?.role || "USER";
+          localStorage.setItem("userRole", userRole);
+
+          setPopup({ message: "Login successful!", type: "success", visible: true });
+
+          // Auto-redirect after 2 seconds
+          setTimeout(() => {
+            navigate(userRole === "[ADMIN]" ? "/promotions" : "/products");
+          }, 2000);
+        } catch (decodeError) {
+          setPopup({ message: "Failed to decode token!", type: "error", visible: true });
+        }
       } else {
         setPopup({ message: "Invalid email or password!", type: "error", visible: true });
       }
@@ -46,11 +58,20 @@ const Login = () => {
   };
 
   const closeModal = () => {
-    if (popup.type === "success") {
-      navigate("/products"); // Redirect if login was successful
-    } else {
-      setPopup({ ...popup, visible: false });
-    }
+    setPopup({ ...popup, visible: false });
+
+    // Add a small delay before navigating
+    setTimeout(() => {
+      const userRole = localStorage.getItem("userRole");
+      console.log("User Role after Modal Close: ", userRole); // Check role after modal
+
+      // Make sure to compare the role as a string (not as an array)
+      if (userRole === "[ADMIN]") {
+        navigate("/promotions");
+      } else {
+        navigate("/products");
+      }
+    }, 300); // Small delay to let the modal close animation finish
   };
 
   // Smooth transition to Register Page

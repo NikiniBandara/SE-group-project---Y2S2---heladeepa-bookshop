@@ -42,6 +42,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
+                        .requestMatchers("/api/promotions/**").permitAll() // Allow GET for everyone
+                        .requestMatchers("/api/promotions/**").hasAuthority("ADMIN") // Admin only for POST, PUT, DELETE
                         .requestMatchers("/api/products/**").permitAll() // Allow access to product endpoints
                         .requestMatchers("/api/filters/**").permitAll() // Allow access to filter endpoints
                         .requestMatchers("/api/search/**").permitAll() // Allow access to search endpoints
