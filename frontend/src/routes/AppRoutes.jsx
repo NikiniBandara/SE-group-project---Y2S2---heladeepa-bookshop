@@ -7,14 +7,14 @@ import Login from "../pages/Login/Login.jsx";
 import Test from "../components/Test.jsx";
 import Cart from "../pages/Cart/Cart.jsx";
 import MainLayout from "../MainLayout.jsx";
-import AdminPromotionsPanel from "../pages/Promotions/AdminPromotionsPanel.jsx"; // ✅ Import Admin Panel
+import AdminPromotionsPanel from "../pages/AdminPanel/AdminPromotionsPanel.jsx"; // ✅ Import Admin Panel
 import ProductDetail from "../pages/ProductDetails/ProductDetails.jsx";
 import Wishlist from "../pages/Wishlist/Wishlist.jsx";
 import PayHerePaymentForm from "../components/PayHere/PayHerePaymentForm.jsx";
 import PaymentReturn from "../components/PayHere/PaymentReturn.jsx";
 import PaymentCancel from "../components/PayHere/PaymentCancel.jsx";
 import PaymentStatusPage from "../components/PayHere/PaymentStatusPage.jsx";
-
+import AdminBookUpload from "../pages/AdminPanel/AdminBookUpload.jsx";
 
 const AppRoutes = () => {
     return (
@@ -35,6 +35,7 @@ const AppRoutes = () => {
                     <Route path="/checkout" element={<PayHerePaymentForm/>} />
                     <Route path="/status" element={<PaymentStatusPage />} />
                     <Route path="/cancel" element={<PaymentCancel/>} />
+                    <Route path="/upload/books" element={<AdminBookUpload />} />
                 </Route>
             </Routes>
         </Router>

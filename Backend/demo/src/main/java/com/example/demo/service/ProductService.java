@@ -3,6 +3,7 @@ package com.example.demo.service;
 import com.example.demo.dto.ProductFilterRequest;
 import com.example.demo.entity.Category;
 import com.example.demo.entity.Product;
+import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -10,13 +11,50 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import org.springframework.data.domain.Pageable;
+import org.springframework.web.multipart.MultipartFile;
 
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.util.List;
 
 @Service
 public class ProductService {
+
+    private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+
+    private Category getCategoryByNameOrThrow(String categoryName) {
+        return categoryRepository.findByName(categoryName)
+                .orElseThrow(() -> new IllegalArgumentException("Category not found: " + categoryName));
+    }
+
+    private Product createProduct(String name, String description, String imageUrl, double price, int stock, String author, String publisher, String categoryName) {
+        Category category = getCategoryByNameOrThrow(categoryName); // Fetch the category by name
+        Product product = new Product();
+        product.setName(name);
+        product.setDescription(description);
+        product.setImageUrl(imageUrl);
+        product.setPrice(price);
+        product.setStock(stock);
+        product.setAuthor(author);
+        product.setPublisher(publisher);
+        product.setCategory(category);
+
+        return product;
+    }
+
+
     @Autowired
-    private ProductRepository productRepository;
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+        this.productRepository = productRepository;
+        this.categoryRepository = categoryRepository;
+    }
 
     public Page<Product> getAllProducts(Pageable pageable) {
         return productRepository.findAll(pageable);
@@ -73,6 +111,74 @@ public class ProductService {
     public List<String> getAllPublishers() {
         return productRepository.findDistinctPublishers();
     }
+
+
+    private void parseCSV(InputStream is) throws IOException {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+        String line;
+        boolean isFirstLine = true;
+
+        while ((line = reader.readLine()) != null) {
+            if (isFirstLine) { // Skip header
+                isFirstLine = false;
+                continue;
+            }
+
+            String[] fields = line.split(",", -1); // Preserve empty fields
+
+            if (fields.length < 8) continue; // Skip incomplete rows
+
+            String name = fields[0].trim();
+            String description = fields[1].trim();
+            String imageUrl = fields[2].trim();
+            double price = Double.parseDouble(fields[3].trim());
+            int stock = Integer.parseInt(fields[4].trim());
+            String author = fields[5].trim();
+            String publisher = fields[6].trim();
+            String categoryName = fields[7].trim();
+
+            Product product = createProduct(name, description, imageUrl, price, stock, author, publisher, categoryName);
+            productRepository.save(product);
+        }
+    }
+
+
+    private void parseExcel(InputStream is) throws IOException {
+        Workbook workbook = new XSSFWorkbook(is);
+        Sheet sheet = workbook.getSheetAt(0);
+
+        for (Row row : sheet) {
+            if (row.getRowNum() == 0) continue; // Skip header
+
+            String name = row.getCell(0).getStringCellValue().trim();
+            String description = row.getCell(1).getStringCellValue().trim();
+            String imageUrl = row.getCell(2).getStringCellValue().trim();
+            double price = row.getCell(3).getNumericCellValue();
+            int stock = (int) row.getCell(4).getNumericCellValue();
+            String author = row.getCell(5).getStringCellValue().trim();
+            String publisher = row.getCell(6).getStringCellValue().trim();
+            String categoryName = row.getCell(7).getStringCellValue().trim();
+
+            Product product = createProduct(name, description, imageUrl, price, stock, author, publisher, categoryName);
+            productRepository.save(product);
+        }
+
+        workbook.close();
+    }
+
+    public void importBooksFromFile(MultipartFile file) throws IOException {
+        String filename = file.getOriginalFilename();
+
+        assert filename != null;
+        if (filename.endsWith(".csv")) {
+            parseCSV(file.getInputStream());
+        } else if (filename.endsWith(".xlsx")) {
+            parseExcel(file.getInputStream());
+        } else {
+            throw new IllegalArgumentException("Unsupported file format");
+        }
+    }
+
 }
 
 
