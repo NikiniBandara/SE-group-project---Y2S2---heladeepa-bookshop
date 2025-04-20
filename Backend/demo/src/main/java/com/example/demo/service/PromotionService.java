@@ -71,4 +71,16 @@ public class PromotionService {
         List<Promotion> expiredPromotions = promotionRepository.findExpiredActivePromotions(LocalDateTime.now());
         promotionRepository.deleteAll(expiredPromotions);
     }
+
+    // Validate and return a promotion by code if it's active and not expired
+    public Optional<Promotion> validateDiscountCode(String code) {
+        Promotion promotion = promotionRepository.findByCode(code);
+        if (promotion != null
+                && promotion.getStatus() == Promotion.Status.ACTIVE
+                && LocalDateTime.now().isBefore(promotion.getExpiryDate())
+                && LocalDateTime.now().isAfter(promotion.getStartDate())) {
+            return Optional.of(promotion);
+        }
+        return Optional.empty();
+    }
 }

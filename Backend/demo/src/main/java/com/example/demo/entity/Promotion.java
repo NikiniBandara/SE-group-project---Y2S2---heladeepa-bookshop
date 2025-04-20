@@ -14,6 +14,9 @@ public class Promotion {
     @Column(nullable = false)
     private String name;
 
+    @Column(unique = true, nullable = false)
+    private String code;
+
     @Column(nullable = false)
     private double discountPercentage;
 
@@ -37,8 +40,9 @@ public class Promotion {
     // Constructors
     public Promotion() {}
 
-    public Promotion(String name, double discountPercentage, LocalDateTime startDate, LocalDateTime expiryDate, String applicableProducts, Status status) {
+    public Promotion(String name, String code, double discountPercentage, LocalDateTime startDate, LocalDateTime expiryDate, String applicableProducts, Status status) {
         this.name = name;
+        this.code = code;
         this.discountPercentage = discountPercentage;
         this.startDate = startDate;
         this.expiryDate = expiryDate;
@@ -104,6 +108,14 @@ public class Promotion {
 
     public void setStatus(Status status) {
         this.status = status;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
     }
 
     // Auto-validation before saving/updating
