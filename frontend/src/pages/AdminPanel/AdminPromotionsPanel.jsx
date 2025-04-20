@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { message } from "antd";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
+
 
 const API_BASE_URL = "http://localhost:8080/api/promotions";
 
@@ -8,6 +10,7 @@ const AdminPromotionsPanel = () => {
     const [promotions, setPromotions] = useState([]);
     const [modalOpen, setModalOpen] = useState(false);
     const [editingPromo, setEditingPromo] = useState(null);
+    const navigate = useNavigate();
     const [formData, setFormData] = useState({
         name: "",
         discountPercentage: "",
@@ -99,17 +102,20 @@ const AdminPromotionsPanel = () => {
     return (
         <div className="p-6 bg-[#EAE1BD] min-h-screen">
             <h2 className="text-2xl font-semibold text-[#B97B41] mb-4">Manage Promotions</h2>
-            <button
-                className="bg-[#B97B41] text-white px-4 py-2 rounded-lg hover:bg-[#C7995C] transition-all duration-300 cursor-pointer"
-                onClick={() => {
-                    setModalOpen(true);
-                    resetForm();
-                }}
-            >
-                Add Promotion
-            </button>
 
-            <div className="mt-4 bg-white shadow-lg rounded-lg overflow-hidden">
+            <div className="mb-6">
+                <button
+                    className="bg-[#B97B41] text-white px-4 py-2 rounded-lg hover:bg-[#C7995C] transition-all duration-300 cursor-pointer"
+                    onClick={() => {
+                        setModalOpen(true);
+                        resetForm();
+                    }}
+                >
+                    Add Promotion
+                </button>
+            </div>
+
+            <div className="bg-white shadow-lg rounded-lg overflow-hidden">
                 <table className="w-full border-collapse">
                     <thead className="bg-[#DFCB9B] text-[#B97B41]">
                     <tr>
@@ -166,6 +172,20 @@ const AdminPromotionsPanel = () => {
                 </table>
             </div>
 
+            {/* Manage Books Section - Below Promotions */}
+            <div className="mt-10">
+                <h2 className="text-2xl font-semibold text-[#B97B41] mb-4">Manage Books</h2>
+                <div className="bg-white shadow-lg rounded-lg p-6">
+                    <p className="text-[#7A5C3E] mb-4">Use the tool below to upload multiple books in bulk.</p>
+                    <button
+                        className="w-full bg-green-600 text-white text-lg py-3 rounded-lg hover:bg-green-700 transition-all duration-300 cursor-pointer"
+                        onClick={() => navigate("/upload/books")}
+                    >
+                        Bulk Upload Books
+                    </button>
+                </div>
+            </div>
+
             {modalOpen && (
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-30 transition-all duration-300">
                     <div className="bg-white p-6 rounded-lg shadow-lg w-96">
@@ -203,11 +223,12 @@ const AdminPromotionsPanel = () => {
 
                         <div className="flex justify-between mt-4">
                             <button className="bg-[#B97B41] text-white px-4 py-2 rounded-lg" onClick={handleSave}>Save</button>
-                            <button className="bg-gray-400 text-white px-4 py-2 rounded-lg" onClick={() => {
-                                setModalOpen(false);
-                                setEditingPromo(null);
-                                resetForm();
-                            }}>Cancel</button>
+                            <button className="bg-gray-400 text-white px-4 py-2 rounded-lg"
+                                    onClick={() => {
+                                        setModalOpen(false);
+                                        setEditingPromo(null);
+                                        resetForm();
+                                    }}>Cancel</button>
                         </div>
                     </div>
                 </div>
