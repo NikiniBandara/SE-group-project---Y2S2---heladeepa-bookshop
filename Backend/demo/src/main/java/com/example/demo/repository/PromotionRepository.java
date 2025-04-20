@@ -18,4 +18,7 @@ public interface PromotionRepository extends JpaRepository<Promotion, Long> {
     // Fetch expired promotions that are still active
     @Query("SELECT p FROM Promotion p WHERE p.expiryDate < :now AND p.status = 'ACTIVE'")
     List<Promotion> findExpiredActivePromotions(@Param("now") LocalDateTime now);
+
+    // Find promotion by unique discount code
+    Promotion findByCode(String code);
 }
