@@ -36,6 +36,19 @@ public class PromotionController {
         return promotion.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    // Public: Validate discount code at checkout
+    @GetMapping("/validate-code")
+    public ResponseEntity<?> validateDiscountCode(@RequestParam String code) {
+        Optional<Promotion> promotionOpt = promotionService.validateDiscountCode(code);
+
+        if (promotionOpt.isPresent()) {
+            Promotion promotion = promotionOpt.get();
+            return ResponseEntity.ok().body(promotion);
+        } else {
+            return ResponseEntity.badRequest().body("Invalid or expired discount code.");
+        }
+    }
+
     // Admin Only: Create a new promotion
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping

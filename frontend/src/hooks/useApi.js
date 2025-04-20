@@ -55,7 +55,16 @@ const useApi = () => {
         }
     }, []);
 
-    return { apiCall, loading, error };
+    /**
+     * Validate Discount Code
+     */
+    const validateDiscountCode = useCallback(async (code) => {
+        const endpoint = `/api/promotions/validate-code`;
+        const params = { code }; // Send the discount code as a query parameter
+        return await apiCall(endpoint, "GET", null, params);
+    }, [apiCall]);
+
+    return { apiCall, validateDiscountCode, loading, error };
 };
 
 export default useApi;
