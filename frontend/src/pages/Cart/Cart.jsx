@@ -1,12 +1,25 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import {jwtDecode} from "jwt-decode";
+import {useNavigate} from "react-router-dom";
 
 const Cart = () => {
     const [cartItems, setCartItems] = useState([]);
     const [total, setTotal] = useState(0);
     const shippingCost = 50; // Flat shipping fee
     const userEmail = jwtDecode(localStorage.getItem("accessToken")).sub;
+    const navigate = useNavigate();
+    const [isModalOpen,setIsModalOpen] = useState(false);
+    const [formData, setFormData] = useState({
+        first_name: "",
+        last_name: "",
+        phone: "",
+        address: "",
+        city: "",
+    });
+    const [formErrors , setFormErrors] = useState({});
+
+
 
     useEffect(() => {
         fetchCart();
@@ -61,6 +74,66 @@ const Cart = () => {
         setTotal(subtotal);
     };
 
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({ ...prev, [name]: value }));
+        // Clear error for the field
+        setFormErrors((prev) => ({ ...prev, [name]: '' }));
+    };
+
+    const validateForm = () => {
+        const errors = {};
+        if (!formData.first_name) errors.first_name = "First name is required";
+        if (!formData.last_name) errors.last_name = "Last name is required";
+        if (!formData.phone) errors.phone = "Phone number is required";
+        if (!formData.address) errors.address = "Address is required";
+        if (!formData.city) errors.city = "City is required";
+        setFormErrors(errors)
+        return Object.keys(errors).length === 0;
+    }
+
+    const handleCheckout = async () => {
+        setIsModalOpen(true);
+    }
+
+    const handleFormSubmit = async (e) => {
+        e.preventDefault();
+        if (!validateForm()) {
+            return;
+        }
+
+        const paymentData = {
+            order_id: `ORDER_${Date.now()}`,
+            products: cartItems.map((item) => ({
+                product_id: item.product.id,
+                quantity: item.quantity,
+            })),
+            items: cartItems.map(item => item.product.name).join(', '),  // ✅ FIXED LINE
+            first_name: formData.first_name,
+            last_name: formData.last_name,
+            phone: formData.phone,
+            address: formData.address,
+            city: formData.city,
+            email: userEmail,
+        };
+
+
+        setIsModalOpen(false);
+        navigate("/checkout",{state:{paymentData}});
+    }
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+        setFormData({
+            first_name: "",
+            last_name: "",
+            phone: "",
+            address: "",
+            city: "",
+        });
+        setFormErrors({});
+    }
+
     return (
         <div className="p-6 bg-gray-100 min-h-screen">
             <h2 className="text-2xl font-bold mb-4 text-gray-800">Shopping Cart</h2>
@@ -88,8 +161,105 @@ const Cart = () => {
                         <p className="text-lg font-semibold text-gray-800">Subtotal: Rs. {total.toFixed(2)}</p>
                         <p className="text-lg font-semibold text-gray-800">Shipping: Rs. {shippingCost.toFixed(2)}</p>
                         <p className="text-xl font-bold text-gray-900">Total: Rs. {(total + shippingCost).toFixed(2)}</p>
+                        <button
+                            className="mt-4 px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                            onClick={handleCheckout}
+                        >
+                            Proceed to Checkout
+                        </button>
                     </div>
                 </>
+            )}
+            {/* Modal Popup */}
+            {isModalOpen && (
+                <div className="fixed inset-0 bg-gray-500/30 backdrop-blur-sm flex items-center justify-center z-50">
+
+                <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-md">
+                        <h3 className="text-xl font-bold mb-4 text-gray-800">Enter Your Details</h3>
+                        <form onSubmit={handleFormSubmit}>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 font-medium mb-1">First Name</label>
+                                <input
+                                    type="text"
+                                    name="first_name"
+                                    value={formData.first_name}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                />
+                                {formErrors.first_name && (
+                                    <p className="text-red-600 text-sm mt-1">{formErrors.first_name}</p>
+                                )}
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 font-medium mb-1">Last Name</label>
+                                <input
+                                    type="text"
+                                    name="last_name"
+                                    value={formData.last_name}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                />
+                                {formErrors.last_name && (
+                                    <p className="text-red-600 text-sm mt-1">{formErrors.last_name}</p>
+                                )}
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 font-medium mb-1">Phone Number</label>
+                                <input
+                                    type="text"
+                                    name="phone"
+                                    value={formData.phone}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                />
+                                {formErrors.phone && (
+                                    <p className="text-red-600 text-sm mt-1">{formErrors.phone}</p>
+                                )}
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 font-medium mb-1">Address</label>
+                                <input
+                                    type="text"
+                                    name="address"
+                                    value={formData.address}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                />
+                                {formErrors.address && (
+                                    <p className="text-red-600 text-sm mt-1">{formErrors.address}</p>
+                                )}
+                            </div>
+                            <div className="mb-4">
+                                <label className="block text-gray-700 font-medium mb-1">City</label>
+                                <input
+                                    type="text"
+                                    name="city"
+                                    value={formData.city}
+                                    onChange={handleInputChange}
+                                    className="w-full p-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
+                                />
+                                {formErrors.city && (
+                                    <p className="text-red-600 text-sm mt-1">{formErrors.city}</p>
+                                )}
+                            </div>
+                            <div className="flex justify-end space-x-4">
+                                <button
+                                    type="button"
+                                    onClick={closeModal}
+                                    className="px-4 py-2 bg-gray-300 text-gray-800 rounded-md hover:bg-gray-400"
+                                >
+                                    Cancel
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700"
+                                >
+                                    Submit
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             )}
         </div>
     );

@@ -10,6 +10,10 @@ import MainLayout from "../MainLayout.jsx";
 import AdminPromotionsPanel from "../pages/Promotions/AdminPromotionsPanel.jsx"; // ✅ Import Admin Panel
 import ProductDetail from "../pages/ProductDetails/ProductDetails.jsx";
 import Wishlist from "../pages/Wishlist/Wishlist.jsx";
+import PayHerePaymentForm from "../components/PayHere/PayHerePaymentForm.jsx";
+import PaymentReturn from "../components/PayHere/PaymentReturn.jsx";
+import PaymentCancel from "../components/PayHere/PaymentCancel.jsx";
+import PaymentStatusPage from "../components/PayHere/PaymentStatusPage.jsx";
 
 
 const AppRoutes = () => {
@@ -28,6 +32,9 @@ const AppRoutes = () => {
                     <Route path="/promotions" element={<AdminPromotionsPanel />} />
                     <Route path="/products/:id" element={<ProductDetail/>}/>
                     <Route path="/wishlist" element={<Wishlist />} />
+                    <Route path="/checkout" element={<PayHerePaymentForm/>} />
+                    <Route path="/status" element={<PaymentStatusPage />} />
+                    <Route path="/cancel" element={<PaymentCancel/>} />
                 </Route>
             </Routes>
         </Router>

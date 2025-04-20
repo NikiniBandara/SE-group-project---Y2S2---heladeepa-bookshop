@@ -41,6 +41,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/**").permitAll()
+                        .requestMatchers("/api/payhere/notify").permitAll()
                         .requestMatchers("/api/admin/**").hasAuthority("ADMIN")
                         .requestMatchers("/api/promotions/**").permitAll() // Allow GET for everyone
                         .requestMatchers("/api/promotions/**").hasAuthority("ADMIN") // Admin only for POST, PUT, DELETE
