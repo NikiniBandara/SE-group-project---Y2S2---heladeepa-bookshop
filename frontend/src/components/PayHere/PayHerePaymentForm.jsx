@@ -77,7 +77,7 @@ const PayHerePaymentForm = () => {
             {paymentData ? (
                 <div className="bg-white p-6 rounded-lg shadow-lg w-full max-w-2xl">
                     <p className="text-lg font-semibold text-gray-600 mb-4">Order ID: <span className="font-bold text-blue-600">{paymentData.order_id}</span></p>
-                    <p className="text-lg text-gray-600 mb-4">Total Amount: <span className="font-bold text-green-600">${paymentData.total_amount}</span></p>
+                    <p className="text-lg text-gray-600 mb-4">Total Amount: <span className="font-bold text-green-600">${paymentData.amount}</span></p>
 
                     <div className="mb-6">
                         <h3 className="text-xl font-semibold text-gray-700 mb-2">Items:</h3>
