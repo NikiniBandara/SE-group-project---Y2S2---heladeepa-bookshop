@@ -60,8 +60,8 @@ const AdminBookUpload = () => {
 
         try {
             setUploading(true);
-            const response = await axios.post('/api/admin/upload-booklist', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' },
+            const response = await axios.post('http://localhost:8080/api/upload/books', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' ,'Authorization': `Bearer ${localStorage.getItem('accessToken')}` },
                 onUploadProgress: (event) => {
                     const percent = Math.round((event.loaded * 100) / event.total);
                     setProgress(percent);

@@ -2,8 +2,10 @@ package com.example.demo.controller;
 
 import com.example.demo.entity.Order;
 import com.example.demo.entity.Product;
+import com.example.demo.entity.Promotion;
 import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.ProductRepository;
+import com.example.demo.repository.PromotionRepository;
 import com.example.demo.repository.UserRepository;
 
 
@@ -37,22 +39,42 @@ public class PaymentController {
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
+    private final PromotionRepository promotionRepository;
 
-    public PaymentController(OrderRepository orderRepository, UserRepository userRepository, ProductRepository productRepository) {
+    public PaymentController(OrderRepository orderRepository, UserRepository userRepository, ProductRepository productRepository,PromotionRepository promotionRepository) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
+        this.promotionRepository = promotionRepository;
     }
 
     @PostMapping("/create-payment")
     public Map<String , Object> createPayment(@RequestBody Map<String , Object> paymentData){
         String email = (String) paymentData.get("email");
+
         User user = userRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> products = (List<Map<String, Object>>) paymentData.get("products");
         if (products == null || products.isEmpty()) {
             throw new RuntimeException("No products specified");
         }
+        String discountCode = (String) paymentData.get("discount_code");
+//        Integer shippingCost = (Integer) paymentData.get("shipping");
+            int shippingCost = 50;
+        Promotion promo = promotionRepository.findByCode(discountCode);
+        if (promo == null) {
+            throw new RuntimeException("Invalid discount code: " + discountCode);
+        }
+
+        if (promo.getStatus() != Promotion.Status.ACTIVE) {
+            throw new RuntimeException("Promotion is not active");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        if (now.isBefore(promo.getStartDate()) || now.isAfter(promo.getExpiryDate())) {
+            throw new RuntimeException("Promotion is not valid at this time");
+        }
+
 
         List<OrderProductDetails> orderProducts = products.stream().map(p -> {
             Long productId = Long.valueOf(p.get("product_id").toString());
@@ -70,10 +92,13 @@ public class PaymentController {
                 .mapToDouble(op -> op.price * op.quantity)
                 .sum();
 
+        double discount = totalAmount * (promo.getDiscountPercentage() / 100.0);
+        double finalAmount = totalAmount+shippingCost-discount;
+
         // Store order
 
         String orderId = (String) paymentData.get("order_id");
-        Order order = new Order(orderId, totalAmount, "Pending", user);
+        Order order = new Order(orderId, finalAmount, "Pending", user);
         orderProducts.forEach(op -> order.addProduct(op.product, op.quantity, op.price));
         orderRepository.save(order);
 
@@ -81,7 +106,7 @@ public class PaymentController {
         response.put("merchant_id", merchantId);
         response.put("order_id", orderId);
         response.put("items", paymentData.get("items"));
-        response.put("amount", totalAmount);
+        response.put("amount", finalAmount);
         response.put("currency", "LKR");
         response.put("first_name", paymentData.get("first_name"));
         response.put("last_name", paymentData.get("last_name"));
