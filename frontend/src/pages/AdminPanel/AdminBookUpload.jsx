@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useMemo } from 'react';
 import { useDropzone } from 'react-dropzone';
 import axios from 'axios';
 import Papa from 'papaparse';
@@ -7,6 +7,13 @@ import { UploadCloud } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import {
+    useReactTable,
+    getCoreRowModel,
+    getFilteredRowModel,
+    getSortedRowModel,
+    flexRender,
+} from '@tanstack/react-table';
 
 /**
  * @typedef {Object} Book
@@ -23,11 +30,15 @@ import 'react-toastify/dist/ReactToastify.css';
 const AdminBookUpload = () => {
     const [file, setFile] = useState(null);
     const [previewData, setPreviewData] = useState([]);
+    const [searchQuery, setSearchQuery] = useState('');
     const [uploading, setUploading] = useState(false);
     const [progress, setProgress] = useState(0);
     const [isValidFile, setIsValidFile] = useState(true); // Track file validity
     const [fileTypeError, setFileTypeError] = useState(false);
     const [hasDuplicate, setHasDuplicate] = useState(false); // Flag to track duplicates
+    const [editRowIndex, setEditRowIndex] = useState(null);
+    const [editFormData, setEditFormData] = useState({});
+    const [validationErrors, setValidationErrors] = useState({});
 
     const fileInputRef = useRef(null);
 
@@ -162,6 +173,150 @@ const AdminBookUpload = () => {
         }
     };
 
+    // Validation function to check for errors
+    const validateEditForm = () => {
+        let errors = {};
+        // Validate required fields based on column fields (name, description, etc.)
+        if (!editFormData.name || editFormData.name.trim() === '') {
+            errors.name = 'Name is required';
+        }
+        if (!editFormData.author || editFormData.author.trim() === '') {
+            errors.author = 'Author is required';
+        }
+        if (!editFormData.description || editFormData.description.trim() === '') {
+            errors.description = 'Description is required';
+        }
+        if (!editFormData.price || isNaN(editFormData.price) || editFormData.price <= 0) {
+            errors.price = 'Valid price is required';
+        }
+        if (!editFormData.stock || isNaN(editFormData.stock) || editFormData.stock < 0) {
+            errors.stock = 'Valid stock value is required';
+        }
+        if (!editFormData.publisher || editFormData.publisher.trim() === '') {
+            errors.publisher = 'Publisher is required';
+        }
+        if (!editFormData.category || editFormData.category.trim() === '') {
+            errors.category = 'Category is required';
+        }
+
+        // Check for duplicates
+        if (previewData.some((item) => item.name === editFormData.name && item !== previewData[editRowIndex])) {
+            errors.name = 'This name already exists';
+        }
+
+        return errors;
+    };
+
+
+
+
+    const removeRow = (index) => {
+        const updatedData = [...previewData];
+        updatedData.splice(index, 1);
+        setPreviewData(updatedData);
+    };
+
+    const handleEditClick = (index) => {
+        // Set the row to edit and initialize editFormData
+        setEditRowIndex(index);
+        setEditFormData({ ...previewData[index] });
+    };
+
+    const handleEditChange = (e, key) => {
+        // Update the form data as the user types
+        setEditFormData((prevState) => ({
+            ...prevState,
+            [key]: e.target.value,
+        }));
+    };
+
+    const handleEditSave = () => {
+        const errors = validateEditForm(); // Validate the form data
+        if (Object.keys(errors).length > 0) {
+            setValidationErrors(errors); // Set the errors if validation fails
+            return; // Don't submit if there are errors
+        }
+
+        // No errors, proceed with the update
+        const updatedData = [...previewData];
+        updatedData[editRowIndex] = editFormData;
+        setPreviewData(updatedData);
+        setEditRowIndex(null);  // Exit the edit mode
+        setValidationErrors({}); // Clear any existing validation errors
+    };
+
+
+
+
+    const columns = useMemo(() => {
+        const fieldKeys = ['name', 'description', 'price', 'stock', 'author', 'publisher', 'category'];
+
+        return [
+            ...fieldKeys.map((key) => ({
+                header: key.charAt(0).toUpperCase() + key.slice(1),
+                accessorKey: key,
+                cell: ({ row, getValue }) => {
+                    const value = getValue();
+                    const index = row.index;
+
+                    // Determine if there are validation errors for this field
+                    const hasError = validationErrors[key];
+
+                    return editRowIndex === index ? (
+                        <input
+                            value={editFormData[key]}
+                            onChange={(e) => handleEditChange(e, key)}
+                            className={`border p-1 w-full ${hasError ? 'border-red-500' : ''}`} // Apply red border if there's an error
+                            autoFocus
+                        />
+                    ) : (
+                        <span>{value}</span>
+                    );
+                },
+            })),
+            {
+                header: 'Actions',
+                cell: ({ row }) => {
+                    const index = row.index;
+                    return (
+                        <div className="flex space-x-2">
+                            {editRowIndex === index ? (
+                                <button
+                                    onClick={handleEditSave}
+                                    className="text-green-600 hover:underline"
+                                >
+                                    Save
+                                </button>
+                            ) : (
+                                <button
+                                    onClick={() => handleEditClick(index)}
+                                    className="text-blue-600 hover:underline"
+                                >
+                                    Edit
+                                </button>
+                            )}
+                            <button
+                                onClick={() => removeRow(index)}
+                                className="text-red-600 hover:underline"
+                            >
+                                Remove
+                            </button>
+                        </div>
+                    );
+                },
+            },
+        ];
+    }, [editRowIndex, editFormData, previewData]);
+
+    const table = useReactTable({
+        data: previewData,
+        columns,
+        state: { globalFilter: searchQuery },
+        getCoreRowModel: getCoreRowModel(),
+        getFilteredRowModel: getFilteredRowModel(),
+        getSortedRowModel: getSortedRowModel(),
+    });
+
 
     const handleUpload = async () => {
         if (!file) {
@@ -207,6 +362,7 @@ const AdminBookUpload = () => {
             toast.success('Upload successful!');
             setFile(null);
             setPreviewData([]);
+            setFile(null);
 
             // Reset file input element
             if (fileInputRef.current) {
@@ -249,27 +405,41 @@ const AdminBookUpload = () => {
             </div>
 
             {previewData.length > 0 && (
-                <div className="mt-6 bg-gray-100 p-4 rounded-lg overflow-x-auto">
-                    <h3 className="text-md font-medium mb-2">Preview (first 5 rows):</h3>
-                    <table className="table-auto w-full text-sm text-left border-collapse">
-                        <thead>
-                        <tr className="bg-gray-200">
-                            {Object.keys(previewData[0]).map((key) => (
-                                <th key={key} className="px-2 py-1 border">{key}</th>
+                <>
+                    <input
+                        className="w-full mb-3 p-2 border rounded"
+                        placeholder="Search books..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                    <div className="overflow-x-auto">
+                        <table className="table-auto w-full text-sm text-left border">
+                            <thead className="bg-gray-200">
+                            {table.getHeaderGroups().map(headerGroup => (
+                                <tr key={headerGroup.id}>
+                                    {headerGroup.headers.map(header => (
+                                        <th key={header.id} className="px-2 py-1 border cursor-pointer" onClick={header.column.getToggleSortingHandler()}>
+                                            {flexRender(header.column.columnDef.header, header.getContext())}
+                                            {header.column.getIsSorted() ? (header.column.getIsSorted() === 'asc' ? ' 🔼' : ' 🔽') : ''}
+                                        </th>
+                                    ))}
+                                </tr>
                             ))}
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {previewData.map((row, idx) => (
-                            <tr key={idx}>
-                                {Object.values(row).map((val, i) => (
-                                    <td key={i} className="px-2 py-1 border">{val}</td>
-                                ))}
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                            {table.getRowModel().rows.map(row => (
+                                <tr key={row.id}>
+                                    {row.getVisibleCells().map(cell => (
+                                        <td key={cell.id} className="px-2 py-1 border">
+                                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                                        </td>
+                                    ))}
+                                </tr>
+                            ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </>
             )}
 
             <button
