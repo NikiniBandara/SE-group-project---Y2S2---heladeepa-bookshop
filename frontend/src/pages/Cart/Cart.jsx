@@ -139,6 +139,9 @@ const Cart = () => {
             address: formData.address,
             city: formData.city,
             email: userEmail,
+            discount_code: discountCode,
+            shipping:300,
+            amount:finalTotal,
         };
 
 

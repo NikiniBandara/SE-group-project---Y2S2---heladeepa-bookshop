@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import com.example.demo.dto.ProductUpdateDTO;
 
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.multipart.MultipartFile;
@@ -271,6 +272,50 @@ public class ProductService {
         return result;
     }
 
+    //methods for stock management
+    public Product updateProduct(Long id, ProductUpdateDTO dto) {
+        Product existing = productRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Product not found"));
+
+
+
+        if (dto.getName() != null) existing.setName(dto.getName());
+        if (dto.getDescription() != null) existing.setDescription(dto.getDescription());
+        if (dto.getPrice() != null) existing.setPrice(dto.getPrice());
+        if (dto.getStock() != null) existing.setStock(dto.getStock());
+        if (dto.getCategoryId() != null) {
+            Category category = categoryRepository.findById(dto.getCategoryId())
+                    .orElseThrow(() -> new IllegalArgumentException("Category not found"));
+            existing.setCategory(category);
+        }
+        if (dto.getAuthor() != null) existing.setAuthor(dto.getAuthor());
+        if (dto.getPublisher() != null) existing.setPublisher(dto.getPublisher());
+        if (dto.getImageUrl() != null) existing.setImageUrl(dto.getImageUrl());
+
+
+        return productRepository.save(existing);
+    }
+
+
+    public void deleteProduct(Long id) {
+        if (!productRepository.existsById(id)) {
+            throw new IllegalArgumentException("Product not found with ID: " + id);
+        }
+        productRepository.deleteById(id);
+    }
+
+
+    public Page<Product> searchByName(String name, Pageable pageable) {
+        return productRepository.findByNameContainingIgnoreCase(name, pageable);
+    }
+
+    public Page<Product> filterByCategory(Long categoryId, Pageable pageable) {
+        return productRepository.findAllByCategoryId(categoryId, pageable);
+    }
+
+    public Page<Product> filterByStockLevel(int maxStock, Pageable pageable) {
+        return productRepository.findByStockLessThanEqual(maxStock, pageable);
+    }
 
 }
 
