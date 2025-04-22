@@ -36,6 +36,7 @@ const AppRoutes = () => {
                     <Route path="/status" element={<PaymentStatusPage />} />
                     <Route path="/cancel" element={<PaymentCancel/>} />
                     <Route path="/upload/books" element={<AdminBookUpload />} />
+                    <Route path="/profile" element={<UserProfile />} />
                 </Route>
             </Routes>
         </Router>
