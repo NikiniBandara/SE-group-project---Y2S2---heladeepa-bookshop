@@ -7,7 +7,7 @@ import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.ProductRepository;
 import com.example.demo.repository.PromotionRepository;
 import com.example.demo.repository.UserRepository;
-
+import com.example.demo.service.EmailService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.beans.factory.annotation.Value;
@@ -40,12 +40,15 @@ public class PaymentController {
     private final UserRepository userRepository;
     private final ProductRepository productRepository;
     private final PromotionRepository promotionRepository;
+    private final EmailService emailService;
 
-    public PaymentController(OrderRepository orderRepository, UserRepository userRepository, ProductRepository productRepository,PromotionRepository promotionRepository) {
+
+    public PaymentController(OrderRepository orderRepository, UserRepository userRepository, ProductRepository productRepository, PromotionRepository promotionRepository, EmailService emailService) {
         this.orderRepository = orderRepository;
         this.userRepository = userRepository;
         this.productRepository = productRepository;
         this.promotionRepository = promotionRepository;
+        this.emailService = emailService;
     }
 
     @PostMapping("/create-payment")
@@ -190,6 +193,9 @@ public class PaymentController {
         if (localMd5.equalsIgnoreCase(md5sig) && "2".equals(statusCode)) {
             System.out.println("✅ Payment verified for order: " + orderId);
             updateOrderStatus(orderId,"Paid");
+            Order order = orderRepository.findByOrderId(orderId).orElseThrow(() -> new RuntimeException("Order not found"));
+            emailService.sendOrderConfirmationEmail(order);
+            emailService.sendAdminOrderConfirmationEmail(order);
         } else {
             System.out.println("❌ Payment verification failed for order: " + orderId);
             updateOrderStatus(orderId,"Payment Failed");
@@ -255,4 +261,7 @@ public class PaymentController {
             this.price = price;
         }
     }
+
+    
+     
 }
