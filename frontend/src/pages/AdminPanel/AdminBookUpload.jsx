@@ -1,64 +1,158 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { useDropzone } from 'react-dropzone';
-import { UploadCloud, FileText } from 'lucide-react';
 import axios from 'axios';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
+import { UploadCloud } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
+/**
+ * @typedef {Object} Book
+ * @property {string} name
+ * @property {string} description
+ * @property {string} imageUrl
+ * @property {number} price
+ * @property {number} stock
+ * @property {string} author
+ * @property {string} publisher
+ * @property {string} category
+ */
 
 const AdminBookUpload = () => {
     const [file, setFile] = useState(null);
     const [previewData, setPreviewData] = useState([]);
     const [uploading, setUploading] = useState(false);
     const [progress, setProgress] = useState(0);
-    const [message, setMessage] = useState('');
-    const [isValidFile, setIsValidFile] = useState(true); // New state to track file validity
+    const [isValidFile, setIsValidFile] = useState(true); // Track file validity
+    const [fileTypeError, setFileTypeError] = useState(false);
+    const [hasDuplicate, setHasDuplicate] = useState(false); // Flag to track duplicates
+
+    const fileInputRef = useRef(null);
 
     const onDrop = useCallback((acceptedFiles) => {
         const uploadedFile = acceptedFiles[0];
+
+        // Check if file is valid
+        if (!uploadedFile) {
+            console.error('No file selected or file is undefined');
+            return;  // Exit if no valid file
+        }
+
         setFile(uploadedFile);
-        setMessage('');
         setIsValidFile(true); // Reset validity on new file
+        setHasDuplicate(false); // Reset duplicate flag
         parseFile(uploadedFile);
     }, []);
 
     const { getRootProps, getInputProps, isDragActive } = useDropzone({
         onDrop,
-        accept: ['.csv', '.xlsx', '.xls'],
+        accept: {
+            'text/csv': ['.csv'],
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+            'application/vnd.ms-excel': ['.xls'],
+            // Removed .docx from accepted file types (or you can add any other valid types if needed)
+        },
         multiple: false,
+        onDropRejected: (rejectedFiles) => {
+            // This callback will be triggered for rejected file types
+            const invalidFile = rejectedFiles[0];
+            if (invalidFile) {
+                setIsValidFile(false);
+                setFileTypeError(true);
+                toast.error('Unsupported file type. Please upload a CSV or Excel file.');
+            }
+        },
     });
 
     const parseFile = (file) => {
+        if (!file || !file.name) {
+            setIsValidFile(false);
+            toast.error('Invalid file. Please select a valid file.');
+            return;
+        }
+
         const reader = new FileReader();
         const ext = file.name.split('.').pop().toLowerCase();
+        setFileTypeError(false);
 
         reader.onload = (e) => {
+            let data = [];
+            let normalizedData = [];
+
             if (ext === 'csv') {
-                const result = Papa.parse(e.target.result, { header: true });
-                const data = result.data;
-
-                // File validation: Check for empty rows or missing required fields
-                if (data.length === 0 || !data[0].name || !data[0].description || !data[0].imageUrl || !data[0].price || !data[0].stock || !data[0].author || !data[0].publisher || !data[0].category) {
-                    setIsValidFile(false);
-                    setMessage('Invalid file format. Ensure all mandatory fields (name, description, imageUrl, price, stock, author, publisher, category) are present.');
-                    return;
-                }
-
-                setPreviewData(data.slice(0, 5)); // preview top 5
+                const result = Papa.parse(e.target.result, {
+                    header: true,
+                    skipEmptyLines: true,
+                    transformHeader: (header) => header.trim().toLowerCase(),
+                    transform: (value) => value.trim()
+                });
+                data = result.data;
             } else if (ext === 'xlsx' || ext === 'xls') {
                 const workbook = XLSX.read(e.target.result, { type: 'binary' });
                 const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                const data = XLSX.utils.sheet_to_json(sheet);
+                data = XLSX.utils.sheet_to_json(sheet);
+            } else {
+                setIsValidFile(false);
+                setFileTypeError(true);
+                toast.error('Unsupported file type. Please upload a CSV or Excel file.');
+                return;
+            }
 
-                // File validation: Check for empty rows or missing required fields
-                if (data.length === 0 || !data[0].title || !data[0].author) {
-                    setIsValidFile(false);
-                    setMessage('Invalid file format. Ensure all mandatory fields are present.');
-                    return;
+            // Normalize headers and trim all values
+            normalizedData = data
+                .filter(row => Object.values(row).some(val => val?.toString().trim() !== '')) // Remove empty rows
+                .map(row => {
+                    const normalizedRow = {};
+                    Object.keys(row).forEach(key => {
+                        normalizedRow[key.toLowerCase()] = row[key]?.toString().trim();
+                    });
+                    return normalizedRow;
+                });
+
+            const requiredFields = ['name', 'description', 'price', 'stock', 'author', 'publisher', 'category'];
+            const names = normalizedData.map(row => row.name?.toLowerCase()).filter(Boolean);
+            const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
+
+            if (duplicates.length > 0) {
+                setIsValidFile(false);
+                toast.error('Duplicate entries found. Please remove duplicates and try again.');
+                return;
+            }
+
+            const invalidRows = normalizedData.filter((row, index) => {
+                for (const field of requiredFields) {
+                    if (!row[field] || row[field] === '') {
+                        console.warn(`Row ${index + 1} missing field: ${field}`);
+                        return true;
+                    }
                 }
 
-                setPreviewData(data.slice(0, 5)); // preview top 5
+                const price = parseFloat(row.price);
+                const stock = parseInt(row.stock, 10);
+
+                if (isNaN(price) || price <= 0) {
+                    console.warn(`Row ${index + 1} has invalid price: ${row.price}`);
+                    return true;
+                }
+
+                if (isNaN(stock) || stock < 0) {
+                    console.warn(`Row ${index + 1} has invalid stock: ${row.stock}`);
+                    return true;
+                }
+
+                return false;
+            });
+
+            if (invalidRows.length > 0) {
+                setIsValidFile(false);
+                toast.error('One or more rows have missing or invalid data. Please fix and re-upload.');
+                return;
             }
+
+            setIsValidFile(true);
+            setPreviewData(normalizedData.slice(0, 5));
         };
 
         if (ext === 'csv') {
@@ -68,14 +162,25 @@ const AdminBookUpload = () => {
         }
     };
 
+
     const handleUpload = async () => {
         if (!file) {
-            setMessage('Please select a file first.');
+            toast.error('Please select a file first.');
             return;
         }
 
         if (!isValidFile) {
-            setMessage('Please fix the file errors before uploading.');
+            toast.error('Please fix the file errors before uploading.');
+            return;
+        }
+
+        if (fileTypeError) {
+            toast.error('Upload failed. Please check the file format and try again.');
+            return;
+        }
+
+        if (hasDuplicate) {
+            toast.error('Please remove duplicate entries before uploading.');
             return;
         }
 
@@ -84,7 +189,10 @@ const AdminBookUpload = () => {
 
         try {
             setUploading(true);
-            const response = await axios.post('http://localhost:8080/api/upload/books', formData, {
+            setProgress(0);
+
+            // Make the API call to upload the file
+            await axios.post('http://localhost:8080/api/upload/books', formData, {
                 headers: {
                     'Content-Type': 'multipart/form-data',
                     'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
@@ -95,20 +203,30 @@ const AdminBookUpload = () => {
                 },
             });
 
-            setMessage('Upload successful!');
+            // Show success message and toast notification
+            toast.success('Upload successful!');
             setFile(null);
             setPreviewData([]);
+
+            // Reset file input element
+            if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+            }
         } catch (error) {
-            console.error(error);
-            if (error.response && error.response.data) {
-                // Handling specific backend validation errors
-                setMessage(error.response.data.message || 'Upload failed due to an unknown error.');
+            console.error('Upload error:', error);
+
+            if (error.response) {
+                const message =
+                    error.response.data?.message ||
+                    error.response.data?.error ||
+                    JSON.stringify(error.response.data);
+
+                toast.error(message || 'Upload failed.');
             } else {
-                setMessage('Upload failed. Please check the file format and try again.');
+                toast.error('Upload failed. Please check the file format and try again.');
             }
         } finally {
-            setUploading(false);
-            setProgress(0);
+            setUploading(false); // Reset the uploading state
         }
     };
 
@@ -157,24 +275,20 @@ const AdminBookUpload = () => {
             <button
                 className="mt-6 w-full py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all disabled:bg-gray-400"
                 onClick={handleUpload}
-                disabled={uploading || !file || !isValidFile}
+                disabled={uploading || !file || !isValidFile || hasDuplicate}
             >
                 {uploading ? 'Uploading...' : 'Upload Booklist'}
             </button>
 
             {uploading && (
-                <motion.div
-                    className="mt-4 h-3 rounded bg-gray-200 overflow-hidden"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${progress}%` }}
-                    transition={{ duration: 0.5 }}
-                >
-                    <div className="h-full bg-blue-500 transition-all duration-300"></div>
-                </motion.div>
-            )}
-
-            {message && (
-                <p className="mt-4 text-center text-sm text-gray-700">{message}</p>
+                <div className="mt-4 h-3 rounded bg-gray-200 overflow-hidden">
+                    <motion.div
+                        className="h-full bg-blue-500"
+                        initial={{ width: 0 }}
+                        animate={{ width: `${progress}%` }}
+                        transition={{ duration: 0.5 }}
+                    />
+                </div>
             )}
         </div>
     );
