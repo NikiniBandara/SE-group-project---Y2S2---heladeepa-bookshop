@@ -178,69 +178,84 @@ public class ProductService {
         String line;
         int rowNumber = 0;
         boolean isFirstLine = true;
+        Map<String, Integer> headerIndexMap = new HashMap<>();
 
-        // Define valid categories (you can extend this list or use an enum)
         List<String> validCategories = Arrays.asList("Fiction", "Non-fiction", "Science", "History", "Technology");
 
         while ((line = reader.readLine()) != null) {
             rowNumber++;
+            String[] fields = line.split(",", -1); // Preserve empty fields
+
             if (isFirstLine) {
+                for (int i = 0; i < fields.length; i++) {
+                    headerIndexMap.put(fields[i].trim().toLowerCase(), i); // Normalize headers to lowercase
+                }
                 isFirstLine = false;
-                continue; // Skip the header row
+
+                // Validate required headers
+                if (!headerIndexMap.containsKey("name") ||
+                        !headerIndexMap.containsKey("description") ||
+                        !headerIndexMap.containsKey("imageurl") ||
+                        !headerIndexMap.containsKey("price") ||
+                        !headerIndexMap.containsKey("stock") ||
+                        !headerIndexMap.containsKey("author") ||
+                        !headerIndexMap.containsKey("publisher") ||
+                        !headerIndexMap.containsKey("category")) {
+                    result.addError(rowNumber, "Missing one or more required columns in the header.");
+                    return;
+                }
+
+                continue;
             }
 
-            String[] fields = line.split(",", -1);
-
-            // Ensure there are exactly 8 fields in each row
-            if (fields.length < 8) {
-                result.addError(new RowError(rowNumber, "Missing fields (expected 8 columns)."));
-                continue; // Skip this row if it fails validation
-            }
-
-            // Trim spaces to avoid leading/trailing space issues
-            String name = fields[0].trim();
-            String description = fields[1].trim();  // Description is the second column
-            String imageUrl = fields[2].trim();     // Image URL is the third column
-            String priceStr = fields[3].trim();     // Price is the fourth column
-            String stockStr = fields[4].trim();     // Stock is the fifth column
-            String author = fields[5].trim();       // Author is the sixth column
-            String publisher = fields[6].trim();    // Publisher is the seventh column
-            String category = fields[7].trim();     // Category is the eighth column
+            // Access fields by normalized header name
+            String name = getCSVValue(fields, headerIndexMap, "name");
+            String description = getCSVValue(fields, headerIndexMap, "description");
+            String imageUrl = getCSVValue(fields, headerIndexMap, "imageurl");
+            String priceStr = getCSVValue(fields, headerIndexMap, "price");
+            String stockStr = getCSVValue(fields, headerIndexMap, "stock");
+            String author = getCSVValue(fields, headerIndexMap, "author");
+            String publisher = getCSVValue(fields, headerIndexMap, "publisher");
+            String category = getCSVValue(fields, headerIndexMap, "category");
 
             // Check for empty required fields
             if (name.isEmpty() || description.isEmpty() || imageUrl.isEmpty() ||
                     priceStr.isEmpty() || stockStr.isEmpty() || author.isEmpty() ||
                     publisher.isEmpty() || category.isEmpty()) {
-                result.addError(new RowError(rowNumber, "Required fields missing."));
-                continue;  // Skip this row if any required field is empty
+                result.addError(rowNumber, "Required fields missing.");
+                continue;
             }
 
-            // Validate price format (should be a valid decimal number)
             try {
-                Double price = Double.parseDouble(priceStr);
+                double price = Double.parseDouble(priceStr);
                 if (price <= 0) {
-                    result.addError(new RowError(rowNumber, "Price should be a positive number."));
+                    result.addError(rowNumber, "Price should be a positive number.");
                 }
             } catch (NumberFormatException e) {
-                result.addError(new RowError(rowNumber, "Invalid price format."));
+                result.addError(rowNumber, "Invalid price format.");
             }
 
-            // Validate stock format (should be a valid integer)
             try {
-                Integer stock = Integer.parseInt(stockStr);
+                int stock = Integer.parseInt(stockStr);
                 if (stock < 0) {
-                    result.addError(new RowError(rowNumber, "Stock should be a non-negative integer."));
+                    result.addError(rowNumber, "Stock should be a non-negative integer.");
                 }
             } catch (NumberFormatException e) {
-                result.addError(new RowError(rowNumber, "Invalid stock format."));
+                result.addError(rowNumber, "Invalid stock format.");
             }
 
-            // Validate category (should be in the list of valid categories)
             if (!validCategories.contains(category)) {
-                result.addError(new RowError(rowNumber, "Invalid category."));
+                result.addError(rowNumber, "Invalid category.");
             }
         }
     }
+
+    // Helper method to safely fetch a CSV column value by header key
+    private String getCSVValue(String[] fields, Map<String, Integer> headerIndexMap, String key) {
+        Integer index = headerIndexMap.get(key);
+        return (index != null && index < fields.length) ? fields[index].trim() : "";
+    }
+
 
 
     // Helper method to check if the category is valid
@@ -259,11 +274,21 @@ public class ProductService {
         Row headerRow = sheet.getRow(0);
         Map<String, Integer> headerIndexMap = getHeaderIndexMap(headerRow);
 
-        // Validate headers presence
-        if (!headerIndexMap.containsKey("Name") || !headerIndexMap.containsKey("Description") ||
-                !headerIndexMap.containsKey("ImageUrl") || !headerIndexMap.containsKey("Price") ||
-                !headerIndexMap.containsKey("Stock") || !headerIndexMap.containsKey("Author") ||
-                !headerIndexMap.containsKey("Publisher") || !headerIndexMap.containsKey("Category")) {
+        // Normalize headers to lowercase for case-insensitive comparison
+        Map<String, Integer> normalizedHeaderIndexMap = new HashMap<>();
+        for (Map.Entry<String, Integer> entry : headerIndexMap.entrySet()) {
+            normalizedHeaderIndexMap.put(entry.getKey().toLowerCase(), entry.getValue());
+        }
+
+        // Validate headers presence (case-insensitive comparison)
+        if (!normalizedHeaderIndexMap.containsKey("name") ||
+                !normalizedHeaderIndexMap.containsKey("description") ||
+                !normalizedHeaderIndexMap.containsKey("imageurl") ||
+                !normalizedHeaderIndexMap.containsKey("price") ||
+                !normalizedHeaderIndexMap.containsKey("stock") ||
+                !normalizedHeaderIndexMap.containsKey("author") ||
+                !normalizedHeaderIndexMap.containsKey("publisher") ||
+                !normalizedHeaderIndexMap.containsKey("category")) {
             result.addError(new RowError(1, "Missing one or more required columns in the header."));
             workbook.close();
             return;
@@ -275,15 +300,15 @@ public class ProductService {
             if (row.getRowNum() == 0) continue; // Skip header row
 
             try {
-                // Dynamically access the columns based on the header index
-                String name = getCellValue(row, headerIndexMap, "Name");
-                String description = getCellValue(row, headerIndexMap, "Description");
-                String imageUrl = getCellValue(row, headerIndexMap, "ImageUrl");
-                double price = getNumericCellValue(row, headerIndexMap, "Price");
-                int stock = (int) getNumericCellValue(row, headerIndexMap, "Stock");
-                String author = getCellValue(row, headerIndexMap, "Author");
-                String publisher = getCellValue(row, headerIndexMap, "Publisher");
-                String category = getCellValue(row, headerIndexMap, "Category");
+                // Dynamically access the columns based on the normalized header index map (case-insensitive)
+                String name = getCellValue(row, normalizedHeaderIndexMap, "name");
+                String description = getCellValue(row, normalizedHeaderIndexMap, "description");
+                String imageUrl = getCellValue(row, normalizedHeaderIndexMap, "imageurl");
+                double price = getNumericCellValue(row, normalizedHeaderIndexMap, "price");
+                int stock = (int) getNumericCellValue(row, normalizedHeaderIndexMap, "stock");
+                String author = getCellValue(row, normalizedHeaderIndexMap, "author");
+                String publisher = getCellValue(row, normalizedHeaderIndexMap, "publisher");
+                String category = getCellValue(row, normalizedHeaderIndexMap, "category");
 
                 // Check for missing or invalid values
                 if (name.isEmpty() || description.isEmpty() || imageUrl.isEmpty() ||
@@ -311,6 +336,7 @@ public class ProductService {
 
         workbook.close();
     }
+
 
     // Helper method to map header column names to their indexes
     private Map<String, Integer> getHeaderIndexMap(Row headerRow) {
