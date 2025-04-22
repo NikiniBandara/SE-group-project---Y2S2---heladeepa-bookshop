@@ -36,6 +36,19 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     
     // Filter by availability (in stock)
     Page<Product> findByStockGreaterThan(int stock, Pageable pageable);
+
+    Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
+
+
+    List<Product> findByCategoryNameIgnoreCase(String categoryName);
+
+    @Query("SELECT p FROM Product p WHERE p.stock <= :stockLevel")
+    List<Product> findByStockLessThanEqual(int stockLevel);
+
+    Page<Product> findByStockLessThanEqual(int stock, Pageable pageable);
+
+
+    Page<Product> findAllByCategoryId(Long categoryId, Pageable pageable);
     
     // Combined filters with dynamic query
     @Query("SELECT p FROM Product p WHERE " +
