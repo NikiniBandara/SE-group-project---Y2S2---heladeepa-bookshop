@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.FileValidationResult;
 import com.example.demo.service.ProductService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -20,10 +21,20 @@ public class AdminUploadController {
     // Admin Only: Bulk upload books from CSV or Excel
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/books")
-    public ResponseEntity<String> uploadBooks(@RequestParam("file") MultipartFile file) {
+    public ResponseEntity<?> uploadBooks(@RequestParam("file") MultipartFile file) {
         try {
+            // Step 1: Validate the file
+            FileValidationResult validationResult = productService.validateBooksFile(file);
+
+            if (!validationResult.getErrors().isEmpty()) {
+                // Return the list of errors to the frontend
+                return ResponseEntity.badRequest().body(validationResult);
+            }
+
+            // Step 2: Import the books if validation passed
             productService.importBooksFromFile(file);
             return ResponseEntity.ok("Books uploaded successfully.");
+
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body("Invalid file format: " + e.getMessage());
         } catch (Exception e) {
@@ -31,4 +42,5 @@ public class AdminUploadController {
                     .body("Upload failed: " + e.getMessage());
         }
     }
+
 }

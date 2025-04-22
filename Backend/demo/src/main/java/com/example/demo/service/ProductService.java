@@ -5,6 +5,9 @@ import com.example.demo.entity.Category;
 import com.example.demo.entity.Product;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.ProductRepository;
+import com.example.demo.dto.FileValidationResult;
+import com.example.demo.dto.RowError;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -167,6 +170,75 @@ public class ProductService {
         workbook.close();
     }
 
+    private void validateCSV(InputStream is, FileValidationResult result) throws IOException {
+        BufferedReader reader = new BufferedReader(new InputStreamReader(is));
+        String line;
+        int rowNumber = 0;
+        boolean isFirstLine = true;
+
+        while ((line = reader.readLine()) != null) {
+            rowNumber++;
+            if (isFirstLine) {
+                isFirstLine = false;
+                continue;
+            }
+
+            String[] fields = line.split(",", -1);
+            if (fields.length < 8) {
+                result.addError(rowNumber, "Missing fields (expected 8 columns).");
+                continue;
+            }
+
+            String name = fields[0].trim();
+            String priceStr = fields[3].trim();
+            String stockStr = fields[4].trim();
+            String category = fields[7].trim();
+
+            if (name.isEmpty() || priceStr.isEmpty() || stockStr.isEmpty() || category.isEmpty()) {
+                result.addError(rowNumber, "Required fields missing.");
+            }
+
+            try {
+                Double.parseDouble(priceStr);
+            } catch (NumberFormatException e) {
+                result.addError(rowNumber, "Invalid price format.");
+            }
+
+            try {
+                Integer.parseInt(stockStr);
+            } catch (NumberFormatException e) {
+                result.addError(rowNumber, "Invalid stock format.");
+            }
+        }
+    }
+
+    private void validateExcel(InputStream is, FileValidationResult result) throws IOException {
+        Workbook workbook = new XSSFWorkbook(is);
+        Sheet sheet = workbook.getSheetAt(0);
+
+        for (Row row : sheet) {
+            int rowNum = row.getRowNum() + 1;
+            if (row.getRowNum() == 0) continue; // Skip header
+
+            try {
+                String name = row.getCell(0).getStringCellValue().trim();
+                double price = row.getCell(3).getNumericCellValue();
+                int stock = (int) row.getCell(4).getNumericCellValue();
+                String category = row.getCell(7).getStringCellValue().trim();
+
+                if (name.isEmpty() || category.isEmpty()) {
+                    result.addError(rowNum, "Name or category is missing.");
+                }
+
+            } catch (Exception e) {
+                result.addError(rowNum, "Invalid or missing fields.");
+            }
+        }
+
+        workbook.close();
+    }
+
+
     public void importBooksFromFile(MultipartFile file) throws IOException {
         String filename = file.getOriginalFilename();
 
@@ -178,6 +250,26 @@ public class ProductService {
         } else {
             throw new IllegalArgumentException("Unsupported file format");
         }
+    }
+
+    public FileValidationResult validateBooksFile(MultipartFile file) throws IOException {
+        String filename = file.getOriginalFilename();
+        FileValidationResult result = new FileValidationResult();
+
+        if (filename == null) {
+            result.addError(0, "Filename is null.");
+            return result;
+        }
+
+        if (filename.endsWith(".csv")) {
+            validateCSV(file.getInputStream(), result);
+        } else if (filename.endsWith(".xlsx")) {
+            validateExcel(file.getInputStream(), result);
+        } else {
+            result.addError(0, "Unsupported file format: must be .csv or .xlsx");
+        }
+
+        return result;
     }
 
     //methods for stock management
