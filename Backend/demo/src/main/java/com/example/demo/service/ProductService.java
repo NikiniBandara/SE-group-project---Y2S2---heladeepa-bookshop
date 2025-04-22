@@ -25,7 +25,10 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class ProductService {
@@ -73,28 +76,28 @@ public class ProductService {
     }
 
     // New methods for filtering
-    
+
     public Page<Product> getProductsByPriceRange(double minPrice, double maxPrice, Pageable pageable) {
         return productRepository.findByPriceBetween(minPrice, maxPrice, pageable);
     }
-    
+
     public Page<Product> getProductsByAuthor(String author, Pageable pageable) {
         return productRepository.findByAuthorContainingIgnoreCase(author, pageable);
     }
-    
+
     public Page<Product> getProductsByPublisher(String publisher, Pageable pageable) {
         return productRepository.findByPublisherContainingIgnoreCase(publisher, pageable);
     }
-    
+
     public Page<Product> getProductsInStock(Pageable pageable) {
         return productRepository.findByStockGreaterThan(0, pageable);
     }
-    
+
     public Page<Product> getFilteredProducts(ProductFilterRequest filterRequest) {
         int page = filterRequest.getPage() != null ? filterRequest.getPage() : 0;
         int size = filterRequest.getSize() != null ? filterRequest.getSize() : 10;
         Pageable pageable = PageRequest.of(page, size);
-        
+
         return productRepository.findProductsWithFilters(
                 filterRequest.getMinPrice(),
                 filterRequest.getMaxPrice(),
@@ -105,13 +108,13 @@ public class ProductService {
                 pageable
         );
     }
-    
+
     // Methods to get filter options for dropdowns
-    
+
     public List<String> getAllAuthors() {
         return productRepository.findDistinctAuthors();
     }
-    
+
     public List<String> getAllPublishers() {
         return productRepository.findDistinctPublishers();
     }
@@ -176,68 +179,172 @@ public class ProductService {
         int rowNumber = 0;
         boolean isFirstLine = true;
 
+        // Define valid categories (you can extend this list or use an enum)
+        List<String> validCategories = Arrays.asList("Fiction", "Non-fiction", "Science", "History", "Technology");
+
         while ((line = reader.readLine()) != null) {
             rowNumber++;
             if (isFirstLine) {
                 isFirstLine = false;
-                continue;
+                continue; // Skip the header row
             }
 
             String[] fields = line.split(",", -1);
+
+            // Ensure there are exactly 8 fields in each row
             if (fields.length < 8) {
-                result.addError(rowNumber, "Missing fields (expected 8 columns).");
-                continue;
+                result.addError(new RowError(rowNumber, "Missing fields (expected 8 columns)."));
+                continue; // Skip this row if it fails validation
             }
 
+            // Trim spaces to avoid leading/trailing space issues
             String name = fields[0].trim();
-            String priceStr = fields[3].trim();
-            String stockStr = fields[4].trim();
-            String category = fields[7].trim();
+            String description = fields[1].trim();  // Description is the second column
+            String imageUrl = fields[2].trim();     // Image URL is the third column
+            String priceStr = fields[3].trim();     // Price is the fourth column
+            String stockStr = fields[4].trim();     // Stock is the fifth column
+            String author = fields[5].trim();       // Author is the sixth column
+            String publisher = fields[6].trim();    // Publisher is the seventh column
+            String category = fields[7].trim();     // Category is the eighth column
 
-            if (name.isEmpty() || priceStr.isEmpty() || stockStr.isEmpty() || category.isEmpty()) {
-                result.addError(rowNumber, "Required fields missing.");
+            // Check for empty required fields
+            if (name.isEmpty() || description.isEmpty() || imageUrl.isEmpty() ||
+                    priceStr.isEmpty() || stockStr.isEmpty() || author.isEmpty() ||
+                    publisher.isEmpty() || category.isEmpty()) {
+                result.addError(new RowError(rowNumber, "Required fields missing."));
+                continue;  // Skip this row if any required field is empty
             }
 
+            // Validate price format (should be a valid decimal number)
             try {
-                Double.parseDouble(priceStr);
+                Double price = Double.parseDouble(priceStr);
+                if (price <= 0) {
+                    result.addError(new RowError(rowNumber, "Price should be a positive number."));
+                }
             } catch (NumberFormatException e) {
-                result.addError(rowNumber, "Invalid price format.");
+                result.addError(new RowError(rowNumber, "Invalid price format."));
             }
 
+            // Validate stock format (should be a valid integer)
             try {
-                Integer.parseInt(stockStr);
+                Integer stock = Integer.parseInt(stockStr);
+                if (stock < 0) {
+                    result.addError(new RowError(rowNumber, "Stock should be a non-negative integer."));
+                }
             } catch (NumberFormatException e) {
-                result.addError(rowNumber, "Invalid stock format.");
+                result.addError(new RowError(rowNumber, "Invalid stock format."));
+            }
+
+            // Validate category (should be in the list of valid categories)
+            if (!validCategories.contains(category)) {
+                result.addError(new RowError(rowNumber, "Invalid category."));
             }
         }
     }
+
+
+    // Helper method to check if the category is valid
+    private boolean isValidCategory(String category) {
+        // Assuming a list or enum of valid categories exists
+        List<String> validCategories = Arrays.asList("Fiction", "Non-fiction", "Science", "History", "Technology");
+        return validCategories.contains(category);
+    }
+
 
     private void validateExcel(InputStream is, FileValidationResult result) throws IOException {
         Workbook workbook = new XSSFWorkbook(is);
         Sheet sheet = workbook.getSheetAt(0);
 
+        // Read the header row (assumed to be the first row)
+        Row headerRow = sheet.getRow(0);
+        Map<String, Integer> headerIndexMap = getHeaderIndexMap(headerRow);
+
+        // Validate headers presence
+        if (!headerIndexMap.containsKey("Name") || !headerIndexMap.containsKey("Description") ||
+                !headerIndexMap.containsKey("ImageUrl") || !headerIndexMap.containsKey("Price") ||
+                !headerIndexMap.containsKey("Stock") || !headerIndexMap.containsKey("Author") ||
+                !headerIndexMap.containsKey("Publisher") || !headerIndexMap.containsKey("Category")) {
+            result.addError(new RowError(1, "Missing one or more required columns in the header."));
+            workbook.close();
+            return;
+        }
+
+        // Iterate over the remaining rows and validate their content
         for (Row row : sheet) {
             int rowNum = row.getRowNum() + 1;
-            if (row.getRowNum() == 0) continue; // Skip header
+            if (row.getRowNum() == 0) continue; // Skip header row
 
             try {
-                String name = row.getCell(0).getStringCellValue().trim();
-                double price = row.getCell(3).getNumericCellValue();
-                int stock = (int) row.getCell(4).getNumericCellValue();
-                String category = row.getCell(7).getStringCellValue().trim();
+                // Dynamically access the columns based on the header index
+                String name = getCellValue(row, headerIndexMap, "Name");
+                String description = getCellValue(row, headerIndexMap, "Description");
+                String imageUrl = getCellValue(row, headerIndexMap, "ImageUrl");
+                double price = getNumericCellValue(row, headerIndexMap, "Price");
+                int stock = (int) getNumericCellValue(row, headerIndexMap, "Stock");
+                String author = getCellValue(row, headerIndexMap, "Author");
+                String publisher = getCellValue(row, headerIndexMap, "Publisher");
+                String category = getCellValue(row, headerIndexMap, "Category");
 
-                if (name.isEmpty() || category.isEmpty()) {
-                    result.addError(rowNum, "Name or category is missing.");
+                // Check for missing or invalid values
+                if (name.isEmpty() || description.isEmpty() || imageUrl.isEmpty() ||
+                        price <= 0 || stock < 0 || author.isEmpty() || publisher.isEmpty() || category.isEmpty()) {
+                    result.addError(new RowError(rowNum, "One or more required fields are missing or invalid."));
+                }
+
+                // Validate price and stock
+                if (price <= 0) {
+                    result.addError(new RowError(rowNum, "Invalid price value (should be a positive number)."));
+                }
+                if (stock < 0) {
+                    result.addError(new RowError(rowNum, "Invalid stock value (should be a positive integer)."));
+                }
+
+                // Validate category
+                if (!isValidCategory(category)) {
+                    result.addError(new RowError(rowNum, "Invalid category."));
                 }
 
             } catch (Exception e) {
-                result.addError(rowNum, "Invalid or missing fields.");
+                result.addError(new RowError(rowNum, "Invalid or missing fields."));
             }
         }
 
         workbook.close();
     }
 
+    // Helper method to map header column names to their indexes
+    private Map<String, Integer> getHeaderIndexMap(Row headerRow) {
+        Map<String, Integer> headerIndexMap = new HashMap<>();
+        for (Cell cell : headerRow) {
+            String header = cell.getStringCellValue().trim();
+            headerIndexMap.put(header, cell.getColumnIndex());
+        }
+        return headerIndexMap;
+    }
+
+    // Helper method to get a cell value (String) from the row based on the column header
+    private String getCellValue(Row row, Map<String, Integer> headerIndexMap, String columnName) {
+        Integer columnIndex = headerIndexMap.get(columnName);
+        if (columnIndex != null) {
+            Cell cell = row.getCell(columnIndex);
+            if (cell != null) {
+                return cell.getStringCellValue().trim();
+            }
+        }
+        return "";
+    }
+
+    // Helper method to get a numeric cell value from the row based on the column header
+    private double getNumericCellValue(Row row, Map<String, Integer> headerIndexMap, String columnName) {
+        Integer columnIndex = headerIndexMap.get(columnName);
+        if (columnIndex != null) {
+            Cell cell = row.getCell(columnIndex);
+            if (cell != null && cell.getCellType() == CellType.NUMERIC) {
+                return cell.getNumericCellValue();
+            }
+        }
+        return 0;
+    }
 
     public void importBooksFromFile(MultipartFile file) throws IOException {
         String filename = file.getOriginalFilename();

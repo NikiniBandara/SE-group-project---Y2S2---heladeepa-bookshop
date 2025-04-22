@@ -12,11 +12,13 @@ const AdminBookUpload = () => {
     const [uploading, setUploading] = useState(false);
     const [progress, setProgress] = useState(0);
     const [message, setMessage] = useState('');
+    const [isValidFile, setIsValidFile] = useState(true); // New state to track file validity
 
     const onDrop = useCallback((acceptedFiles) => {
         const uploadedFile = acceptedFiles[0];
         setFile(uploadedFile);
         setMessage('');
+        setIsValidFile(true); // Reset validity on new file
         parseFile(uploadedFile);
     }, []);
 
@@ -33,11 +35,28 @@ const AdminBookUpload = () => {
         reader.onload = (e) => {
             if (ext === 'csv') {
                 const result = Papa.parse(e.target.result, { header: true });
-                setPreviewData(result.data.slice(0, 5)); // preview top 5
+                const data = result.data;
+
+                // File validation: Check for empty rows or missing required fields
+                if (data.length === 0 || !data[0].name || !data[0].description || !data[0].imageUrl || !data[0].price || !data[0].stock || !data[0].author || !data[0].publisher || !data[0].category) {
+                    setIsValidFile(false);
+                    setMessage('Invalid file format. Ensure all mandatory fields (name, description, imageUrl, price, stock, author, publisher, category) are present.');
+                    return;
+                }
+
+                setPreviewData(data.slice(0, 5)); // preview top 5
             } else if (ext === 'xlsx' || ext === 'xls') {
                 const workbook = XLSX.read(e.target.result, { type: 'binary' });
                 const sheet = workbook.Sheets[workbook.SheetNames[0]];
                 const data = XLSX.utils.sheet_to_json(sheet);
+
+                // File validation: Check for empty rows or missing required fields
+                if (data.length === 0 || !data[0].title || !data[0].author) {
+                    setIsValidFile(false);
+                    setMessage('Invalid file format. Ensure all mandatory fields are present.');
+                    return;
+                }
+
                 setPreviewData(data.slice(0, 5)); // preview top 5
             }
         };
@@ -55,13 +74,21 @@ const AdminBookUpload = () => {
             return;
         }
 
+        if (!isValidFile) {
+            setMessage('Please fix the file errors before uploading.');
+            return;
+        }
+
         const formData = new FormData();
         formData.append('file', file);
 
         try {
             setUploading(true);
             const response = await axios.post('http://localhost:8080/api/upload/books', formData, {
-                headers: { 'Content-Type': 'multipart/form-data' ,'Authorization': `Bearer ${localStorage.getItem('accessToken')}` },
+                headers: {
+                    'Content-Type': 'multipart/form-data',
+                    'Authorization': `Bearer ${localStorage.getItem('accessToken')}`
+                },
                 onUploadProgress: (event) => {
                     const percent = Math.round((event.loaded * 100) / event.total);
                     setProgress(percent);
@@ -73,7 +100,12 @@ const AdminBookUpload = () => {
             setPreviewData([]);
         } catch (error) {
             console.error(error);
-            setMessage('Upload failed. Please check the file format and try again.');
+            if (error.response && error.response.data) {
+                // Handling specific backend validation errors
+                setMessage(error.response.data.message || 'Upload failed due to an unknown error.');
+            } else {
+                setMessage('Upload failed. Please check the file format and try again.');
+            }
         } finally {
             setUploading(false);
             setProgress(0);
@@ -125,7 +157,7 @@ const AdminBookUpload = () => {
             <button
                 className="mt-6 w-full py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition-all disabled:bg-gray-400"
                 onClick={handleUpload}
-                disabled={uploading || !file}
+                disabled={uploading || !file || !isValidFile}
             >
                 {uploading ? 'Uploading...' : 'Upload Booklist'}
             </button>
@@ -135,6 +167,7 @@ const AdminBookUpload = () => {
                     className="mt-4 h-3 rounded bg-gray-200 overflow-hidden"
                     initial={{ width: 0 }}
                     animate={{ width: `${progress}%` }}
+                    transition={{ duration: 0.5 }}
                 >
                     <div className="h-full bg-blue-500 transition-all duration-300"></div>
                 </motion.div>
