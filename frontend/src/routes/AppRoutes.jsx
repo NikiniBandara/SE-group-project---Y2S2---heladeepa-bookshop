@@ -15,6 +15,7 @@ import PaymentReturn from "../components/PayHere/PaymentReturn.jsx";
 import PaymentCancel from "../components/PayHere/PaymentCancel.jsx";
 import PaymentStatusPage from "../components/PayHere/PaymentStatusPage.jsx";
 import AdminBookUpload from "../pages/AdminPanel/AdminBookUpload.jsx";
+import UserProfile from "../pages/UserProfile/UserProfile.jsx";
 
 const AppRoutes = () => {
     return (
@@ -36,7 +37,7 @@ const AppRoutes = () => {
                     <Route path="/status" element={<PaymentStatusPage />} />
                     <Route path="/cancel" element={<PaymentCancel/>} />
                     <Route path="/upload/books" element={<AdminBookUpload />} />
-                    <Route path="/profile" element={<UserProfile />} />
+                    <Route path="/profile" element={<UserProfile/>} />
                 </Route>
             </Routes>
         </Router>
