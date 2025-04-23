@@ -58,4 +58,15 @@ public class AdminProductController {
     public Page<Product> getProductsByStock(@RequestParam int maxStock, Pageable pageable) {
         return productService.filterByStockLevel(maxStock, pageable);
     }
+
+    @PostMapping("/add")
+    public ResponseEntity<Product> addProduct(@RequestBody ProductUpdateDTO newProductDTO) {
+        try {
+            Product createdProduct = productService.addProduct(newProductDTO);
+            return ResponseEntity.ok(createdProduct);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().build();
+        }
+    }
+
 }
