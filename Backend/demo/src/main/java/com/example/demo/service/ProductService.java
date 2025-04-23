@@ -450,6 +450,25 @@ public class ProductService {
         return productRepository.findByStockLessThanEqual(maxStock, pageable);
     }
 
+    public Product addProduct(ProductUpdateDTO dto) {
+        Product product = new Product();
+        product.setName(dto.getName());
+        product.setDescription(dto.getDescription());
+        product.setImageUrl(dto.getImageUrl());
+        product.setPrice(dto.getPrice());
+        product.setStock(dto.getStock());
+        product.setAuthor(dto.getAuthor());
+        product.setPublisher(dto.getPublisher());
+
+        // Assuming you have a CategoryService or repo
+        Category category = categoryRepository.findById(dto.getCategoryId())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid category ID"));
+        product.setCategory(category);
+
+        return productRepository.save(product);
+    }
+
+
 }
 
 
