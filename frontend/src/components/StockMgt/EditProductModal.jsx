@@ -11,11 +11,11 @@ const EditProductModal = ({ product, closeModal, refresh }) => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         try {
-            await fetch(`/api/admin/products/${product.id}`, {
+            await fetch(`http://localhost:8080/api/admin/products/${product.id}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json',
-                    Authorization: `Bearer ${localStorage.getItem('token')}`
+                    Authorization: `Bearer ${localStorage.getItem('accessToken')}`
                 },
                 body: JSON.stringify(form)
             });

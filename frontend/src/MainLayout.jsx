@@ -1,18 +1,31 @@
 import { Outlet, useLocation } from "react-router-dom";
 import Header from "../src/components/Header/Header.jsx";
+import AdminHeader from "../src/components/Header/AdminHeader.jsx";
+import { jwtDecode } from "jwt-decode";
 
 const MainLayout = () => {
     const location = useLocation();
 
-    // Define routes where the header should NOT be displayed
-    const hideHeaderRoutes = ["/", "/register", "/forget-password","/verify"];
+    const hideHeaderRoutes = ["/", "/register", "/forget-password", "/verify"];
+
+    const accessToken = localStorage.getItem("accessToken");
+    let role = null;
+
+    if (accessToken) {
+        try {
+            const decoded = jwtDecode(accessToken);
+            role = decoded.role;
+        } catch (err) {
+            console.error("Error decoding token", err);
+        }
+    }
 
     return (
         <div>
-            {/* Show Header only if the current route is NOT in hideHeaderRoutes */}
-            {!hideHeaderRoutes.includes(location.pathname) && <Header />}
+            {!hideHeaderRoutes.includes(location.pathname) && (
+                role === "[ADMIN]" ? <AdminHeader /> : <Header />
+            )}
 
-            {/* Main Content */}
             <div className="">
                 <Outlet />
             </div>
