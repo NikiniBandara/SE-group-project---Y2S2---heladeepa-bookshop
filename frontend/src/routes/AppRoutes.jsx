@@ -16,7 +16,8 @@ import PaymentCancel from "../components/PayHere/PaymentCancel.jsx";
 import PaymentStatusPage from "../components/PayHere/PaymentStatusPage.jsx";
 import AdminBookUpload from "../pages/AdminPanel/AdminBookUpload.jsx";
 import UserProfile from "../pages/UserProfile/UserProfile.jsx";
-import AdminProductPage from "../pages/AdminProductPage/AdminProductPage.jsx";
+import AdminProductPage from "../pages/AdminPanel/AdminProductPage.jsx";
+import AdminDashboard from "../pages/AdminPanel/AdminDashboard.jsx";
 
 const AppRoutes = () => {
     return (
@@ -26,7 +27,6 @@ const AppRoutes = () => {
                 <Route path="/register" element={<RegisterScreen />} />
                 <Route path="/" element={<Login />} />
                 <Route path="/verify" element={<VerifyScreen />} />
-                <Route path="/edit-product" element={<AdminProductPage />} />
 
                 <Route element={<MainLayout />}>
                     <Route path="/products" element={<ProductCatalog />} />
@@ -40,6 +40,8 @@ const AppRoutes = () => {
                     <Route path="/cancel" element={<PaymentCancel/>} />
                     <Route path="/upload/books" element={<AdminBookUpload />} />
                     <Route path="/profile" element={<UserProfile/>} />
+                    <Route path="/edit-product" element={<AdminProductPage />} />
+                    <Route path="/admin/dashboard" element={<AdminDashboard />} />
                 </Route>
             </Routes>
         </Router>

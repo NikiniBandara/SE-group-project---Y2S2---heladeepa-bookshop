@@ -34,6 +34,7 @@ const AdminProductPage = () => {
                 }
             });
             setProducts(res.data.content);
+            console.log(res.data.content);
             setTotalPages(res.data.totalPages);
         } catch (error) {
             console.error('Failed to fetch products', error);

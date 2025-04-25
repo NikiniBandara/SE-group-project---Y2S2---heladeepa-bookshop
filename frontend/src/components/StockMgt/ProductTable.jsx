@@ -1,17 +1,21 @@
-import React, { useState } from 'react';
+import React, {useEffect, useState} from 'react';
 import EditProductModal from './EditProductModal';
 import { Trash2, Pencil } from 'lucide-react';
 
 const ProductTable = ({ products, fetchProducts, setPage, page, totalPages }) => {
     const [selectedProduct, setSelectedProduct] = useState(null);
 
+    useEffect(() => {
+        console.log(products);
+    }, []);
+
     const handleDelete = async (id) => {
         if (confirm('Are you sure you want to delete this product?')) {
             try {
-                await fetch(`/api/admin/products/${id}`, {
+                await fetch(`http://localhost:8080/api/admin/products/${id}`, {
                     method: 'DELETE',
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem('token')}`
+                        Authorization: `Bearer ${localStorage.getItem('accessToken')}`
                     }
                 });
                 fetchProducts();

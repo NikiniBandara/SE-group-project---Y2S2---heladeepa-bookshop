@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { jwtDecode } from "jwt-decode";
@@ -15,6 +15,11 @@ const Login = () => {
   const [loading, setLoading] = useState(false);
   const [popup, setPopup] = useState({ message: "", type: "", visible: false });
   const navigate = useNavigate();
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    localStorage.removeItem("accessToken");
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -42,16 +47,18 @@ const Login = () => {
 
           // Auto-redirect after 2 seconds
           setTimeout(() => {
-            navigate(userRole === "[ADMIN]" ? "/promotions" : "/products");
+            navigate(userRole === "[ADMIN]" ? "/admin/dashboard" : "/products");
           }, 2000);
         } catch (decodeError) {
           setPopup({ message: "Failed to decode token!", type: "error", visible: true });
         }
-      } else {
+      } else if(response.status === 401) {
         setPopup({ message: "Invalid email or password!", type: "error", visible: true });
+        setError(true);
       }
     } catch (error) {
       setPopup({ message: "An error occurred during login!", type: "error", visible: true });
+      setError(true)
     } finally {
       setLoading(false);
     }
@@ -66,10 +73,12 @@ const Login = () => {
       console.log("User Role after Modal Close: ", userRole); // Check role after modal
 
       // Make sure to compare the role as a string (not as an array)
-      if (userRole === "[ADMIN]") {
-        navigate("/promotions");
+      if (userRole === "[ADMIN]" && !error) {
+        navigate("/admin/dashboard");
       } else {
-        navigate("/products");
+        if (!error){
+          navigate("/products");
+        }
       }
     }, 300); // Small delay to let the modal close animation finish
   };
