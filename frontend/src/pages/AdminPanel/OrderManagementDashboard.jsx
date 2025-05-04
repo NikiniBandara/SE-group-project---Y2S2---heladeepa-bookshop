@@ -15,10 +15,16 @@ const OrderManagementDashboard = () => {
   useEffect(() => {
     // Fetch orders from backend
     getOrders().then(response => {
-      setOrders(response.data);
-      setFilteredOrders(response.data);
+      const data = Array.isArray(response.data) ? response.data : [];
+      setOrders(data);
+      setFilteredOrders(data);
+    }).catch(error => {
+      console.error('Failed to fetch orders:', error);
+      setOrders([]);
+      setFilteredOrders([]);
     });
   }, []);
+
 
   const handleSearch = (query) => {
     setSearchQuery(query);
