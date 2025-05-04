@@ -8,6 +8,7 @@ import {
     UserCircle,
     PackagePlus,
     BookOpenCheck,
+    ClipboardList,
     LayoutDashboard
 } from "lucide-react";
 import { UploadCloud, Tag } from "lucide-react";
@@ -66,6 +67,19 @@ const AdminHeader = () => {
                         <BookOpenCheck size={18} />
                         <span>Products</span>
                     </Link>
+
+
+                    <Link
+                                            to="/admin/orders"
+                                            title="View and manage customer orders"
+                                            className="flex items-center space-x-2 hover:text-[#D7CCC8] transition duration-200"
+                                        >
+                                            <ClipboardList size={18} />
+                                            <span>Orders</span>
+                                        </Link>
+
+
+
                     <Link
                         to="/promotions"
                         title="Manage book discounts and offers"
@@ -117,6 +131,18 @@ const AdminHeader = () => {
                                     <span>Promotions</span>
                                 </Link>
 
+
+                                <Link
+                                                                    to="/admin/orders"
+                                                                    className="flex items-center px-6 py-3 hover:bg-[#FBE9E7] transition space-x-3 text-base"
+                                                                    onClick={() => setIsDropdownOpen(false)}
+                                                                >
+                                                                    <ClipboardList size={22} />
+                                                                    <span>Orders</span>
+                                                                </Link>
+
+
+
                                 <hr className="border-gray-300" />
 
                                 <button
@@ -147,6 +173,8 @@ const AdminHeader = () => {
                     <Link to="/upload/books" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Upload Books</Link>
                     <Link to="/edit-product" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Manage Products</Link>
                     <Link to="/promotions" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Promotions</Link>
+
+                    <Link to="/admin/orders" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Orders</Link>
                 </nav>
             )}
         </header>

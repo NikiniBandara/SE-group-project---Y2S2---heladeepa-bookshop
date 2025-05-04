@@ -33,6 +33,16 @@ public class EmailService {
 
         mailSender.send(message);
     }
+
+    //For the booklist
+    public void sendEmail(String to, String subject, String body) {
+        SimpleMailMessage msg = new SimpleMailMessage();
+        msg.setTo(to);
+        msg.setSubject(subject);
+        msg.setText(body);
+        mailSender.send(msg);
+    }
+
     public void sendOrderConfirmationEmail(Order order) {
         double shippingCost = 50.00; // example shipping cost
 

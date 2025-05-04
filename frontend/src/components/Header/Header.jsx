@@ -52,6 +52,7 @@ const Header = () => {
                 <nav className="hidden md:flex space-x-6">
                     <Link to="/products" className="hover:text-[#D7CCC8]">Home</Link>
                     <Link to="/shop" className="hover:text-[#D7CCC8]">Shop</Link>
+                    <Link to="/booklist" className="hover:text-[#D7CCC8]">Booklist Upload</Link>
                     <Link to="/categories" className="hover:text-[#D7CCC8]">Categories</Link>
                     <Link to="/contact" className="hover:text-[#D7CCC8]">Contact</Link>
                 </nav>
@@ -141,6 +142,7 @@ const Header = () => {
                 <nav className="md:hidden bg-[#5D4037] text-center py-4 z-50 relative">
                     <Link to="/" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Home</Link>
                     <Link to="/shop" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Shop</Link>
+                    <Link to="/booklist" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Booklist Upload</Link>
                     <Link to="/categories" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Categories</Link>
                     <Link to="/contact" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Contact</Link>
                 </nav>
