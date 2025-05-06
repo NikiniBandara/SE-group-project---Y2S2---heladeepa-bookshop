@@ -79,7 +79,9 @@ public class OrderController {
             dto.setStatus(order.getStatus());
             dto.setCreatedAt(order.getCreatedAt().toString());
             dto.setUpdatedAt(order.getUpdatedAt() != null ? order.getUpdatedAt().toString() : null);
-            dto.setUserId(order.getUser().getId());
+//            dto.setUserId(order.getUser().getId());
+            User user = userRepository.findById(order.getUser().getId()).orElseThrow(() -> new RuntimeException("User not found"));
+            dto.setUserName(user.getName());
 
             // Add products in the order
             dto.setOrderProducts(order.getOrderProducts().stream().map(orderProduct -> {
@@ -123,6 +125,8 @@ public class OrderController {
             orderResponseDTO.setCreatedAt(order.getCreatedAt().toString());
             orderResponseDTO.setUpdatedAt(order.getUpdatedAt() != null ? order.getUpdatedAt().toString() : null);
             orderResponseDTO.setUserId(order.getUser().getId()); // Example: returning only user ID
+            User user = userRepository.findById(order.getUser().getId()).orElseThrow(() -> new RuntimeException("User not found"));
+            orderResponseDTO.setUserName(user.getName());
 
             // Set other fields like products, etc.
             List<OrderProductDTO> productDTOs = order.getOrderProducts().stream().map(orderProduct -> {
@@ -172,6 +176,8 @@ public class OrderController {
             dto.setCreatedAt(order.getCreatedAt().toString());
             dto.setUpdatedAt(order.getUpdatedAt() != null ? order.getUpdatedAt().toString() : null);
             dto.setUserId(order.getUser().getId());
+            User user = userRepository.findById(order.getUser().getId()).orElseThrow(() -> new RuntimeException("User not found"));
+            dto.setUserName(user.getName());
             return dto;
         }).collect(Collectors.toList());
     }

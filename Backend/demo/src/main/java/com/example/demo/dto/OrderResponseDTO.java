@@ -12,6 +12,7 @@ public class OrderResponseDTO {
     private String createdAt;
     private String updatedAt;
     private Long userId; // Only user ID, not full user details
+    private String userName;
 
     private List<OrderProductDTO> orderProducts; // Only relevant details about the products in the order
 
@@ -71,6 +72,13 @@ public class OrderResponseDTO {
 
     public void setOrderProducts(List<OrderProductDTO> orderProducts) {
         this.orderProducts = orderProducts;
+    }
+
+    public void setUserName(String name) {
+        this.userName = name;
+    }
+    public String getUserName() {
+        return userName;
     }
 }
 
