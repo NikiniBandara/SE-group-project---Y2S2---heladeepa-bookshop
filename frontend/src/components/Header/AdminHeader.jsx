@@ -133,13 +133,22 @@ const AdminHeader = () => {
 
 
                                 <Link
-                                                                    to="/admin/orders"
-                                                                    className="flex items-center px-6 py-3 hover:bg-[#FBE9E7] transition space-x-3 text-base"
-                                                                    onClick={() => setIsDropdownOpen(false)}
-                                                                >
-                                                                    <ClipboardList size={22} />
-                                                                    <span>Orders</span>
-                                                                </Link>
+                                    to="/admin/orders"
+                                    className="flex items-center px-6 py-3 hover:bg-[#FBE9E7] transition space-x-3 text-base"
+                                    onClick={() => setIsDropdownOpen(false)}
+                                >
+                                <ClipboardList size={22} />
+                                <span>Orders</span>
+                                </Link>
+
+                                <Link
+                                   to="/admin/booklist"
+                                   className="flex items-center px-6 py-3 hover:bg-[#FBE9E7] transition space-x-3 text-base"
+                                   onClick={() => setIsDropdownOpen(false)}
+                                >
+                                   <ClipboardList size={22} />
+                                   <span>Uploaded Booklists</span>
+                                </Link>
 
 
 
@@ -173,8 +182,9 @@ const AdminHeader = () => {
                     <Link to="/upload/books" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Upload Books</Link>
                     <Link to="/edit-product" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Manage Products</Link>
                     <Link to="/promotions" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Promotions</Link>
-
                     <Link to="/admin/orders" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Orders</Link>
+                    <Link to="/admin/booklist" className="block py-3 px-4 text-[#FFCCBC] hover:bg-[#6D4C41]">Uploaded Booklists</Link>
+
                 </nav>
             )}
         </header>
