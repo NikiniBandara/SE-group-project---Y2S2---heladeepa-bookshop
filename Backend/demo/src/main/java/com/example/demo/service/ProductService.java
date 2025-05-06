@@ -8,6 +8,8 @@ import com.example.demo.repository.ProductRepository;
 import com.example.demo.dto.FileValidationResult;
 import com.example.demo.dto.RowError;
 
+import com.fasterxml.jackson.annotation.OptBoolean;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -25,10 +27,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class ProductService {
@@ -74,6 +73,13 @@ public class ProductService {
     public Product getProductById(Long id) {
         return productRepository.findById(id).orElse(null);
     }
+
+
+
+    public List<Product> searchProductsByBarcodePrefix(String prefix) {
+        return productRepository.searchByBarcodePrefixOrName(prefix);
+    }
+
 
     // New methods for filtering
 
@@ -466,6 +472,21 @@ public class ProductService {
         product.setCategory(category);
 
         return productRepository.save(product);
+    }
+
+    @Transactional
+    public void assignDummyBarcodes() {
+        List<Product> products = productRepository.findAll();
+        int counter = 1000000000; // Start with a 10-digit number (simulate EAN-13 or ISBN)
+
+        for (Product product : products) {
+            if (product.getBarcode() == null || product.getBarcode().isBlank()) {
+                product.setBarcode("978" + counter); // ISBN-like dummy barcode
+                counter++;
+            }
+        }
+
+        productRepository.saveAll(products);
     }
 
 

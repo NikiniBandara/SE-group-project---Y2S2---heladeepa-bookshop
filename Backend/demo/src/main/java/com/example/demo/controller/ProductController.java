@@ -33,6 +33,11 @@ public class ProductController {
     }
 
 
+    @GetMapping("/search/barcode")
+    public List<Product> searchByBarcodePrefix(@RequestParam String prefix) {
+        return productService.searchProductsByBarcodePrefix(prefix);
+    }
+
     // New endpoints for filtering
     
     @PostMapping("/filter")
