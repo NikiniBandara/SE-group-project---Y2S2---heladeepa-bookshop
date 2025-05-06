@@ -70,13 +70,13 @@ const AdminHeader = () => {
 
 
                     <Link
-                                            to="/admin/orders"
-                                            title="View and manage customer orders"
-                                            className="flex items-center space-x-2 hover:text-[#D7CCC8] transition duration-200"
-                                        >
-                                            <ClipboardList size={18} />
-                                            <span>Orders</span>
-                                        </Link>
+                        to="/admin/orders"
+                        title="View and manage customer orders"
+                        className="flex items-center space-x-2 hover:text-[#D7CCC8] transition duration-200"
+                    >
+                        <ClipboardList size={18} />
+                        <span>Orders</span>
+                    </Link>
 
 
 
