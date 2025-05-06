@@ -20,6 +20,9 @@ public class Product {
     private String publisher;   // Added field for publisher
 
 
+    private String barcode;
+
+
     @ManyToOne
     @JoinColumn(name = "category_id")
     @JsonManagedReference
@@ -102,6 +105,15 @@ public class Product {
 
     public void setCategory(Category category) {
         this.category = category;
+    }
+
+
+    public String getBarcode() {
+        return barcode;
+    }
+
+    public void setBarcode(String barcode) {
+        this.barcode = barcode;
     }
 
     // toString Method

@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findAll(Pageable pageable);
@@ -18,6 +19,12 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT p FROM Product p WHERE LOWER(p.name) LIKE LOWER(CONCAT('%', :keyword, '%')) " +
             "OR LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))")
     List<Product> searchProducts(String keyword);
+
+
+    @Query("SELECT p FROM Product p WHERE p.barcode LIKE CONCAT(:input, '%') OR LOWER(p.name) LIKE LOWER(CONCAT('%', :input, '%'))")
+    List<Product> searchByBarcodePrefixOrName(@Param("input") String input);
+
+
 
 
     // New methods for filtering

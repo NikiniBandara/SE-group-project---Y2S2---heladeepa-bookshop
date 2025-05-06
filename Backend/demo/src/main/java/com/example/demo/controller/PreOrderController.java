@@ -16,7 +16,7 @@ public class PreOrderController {
 
     @Autowired
     private PreOrderService preOrderService;
-    
+
     /**
      * Create a new pre-order
      */
@@ -32,7 +32,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().build();
         }
     }
-    
+
     /**
      * Get all pre-orders for a user
      */
@@ -45,7 +45,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().build();
         }
     }
-    
+
     /**
      * Check if a user has pre-ordered a product
      */
@@ -60,7 +60,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().build();
         }
     }
-    
+
     /**
      * Cancel a pre-order
      */
@@ -75,7 +75,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-    
+
     /**
      * Get pre-order by ID
      */

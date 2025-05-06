@@ -22,10 +22,10 @@ public class PreOrder {
 
     private int quantity;
     private LocalDateTime orderDate;
-    
+
     @Enumerated(EnumType.STRING)
     private PreOrderStatus status;
-    
+
     private boolean notificationSent;
 
     public enum PreOrderStatus {
@@ -107,8 +107,8 @@ public class PreOrder {
 
     // Helper methods
     public boolean canBeCancelled() {
-        return status == PreOrderStatus.PENDING && 
-               product.getReleaseDate() != null && 
+        return status == PreOrderStatus.PENDING &&
+               product.getReleaseDate() != null &&
                product.getReleaseDate().isAfter(LocalDate.now());
     }
 }
