@@ -6,6 +6,7 @@ import com.example.demo.entity.Order;
 import com.example.demo.entity.User;
 import com.example.demo.repository.OrderRepository;
 import com.example.demo.repository.UserRepository;
+import com.example.demo.service.OrderService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +27,10 @@ public class OrderController {
     private OrderRepository orderRepository;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private OrderService orderService;
+
+
 
     // Get orders for a user based on their email
     @GetMapping("/user/{email}")
@@ -58,6 +63,43 @@ public class OrderController {
 
         return orderResponseDTOs;
     }
+
+
+
+
+
+    // Get all orders (for admin dashboard)
+    @GetMapping("/admin")
+    public List<OrderResponseDTO> getAllOrders() {
+        List<Order> orders = orderService.getAllOrders();
+        return orders.stream().map(order -> {
+            OrderResponseDTO dto = new OrderResponseDTO();
+            dto.setOrderId(order.getOrderId());
+            dto.setAmount(order.getAmount());
+            dto.setStatus(order.getStatus());
+            dto.setCreatedAt(order.getCreatedAt().toString());
+            dto.setUpdatedAt(order.getUpdatedAt() != null ? order.getUpdatedAt().toString() : null);
+            dto.setUserId(order.getUser().getId());
+
+            // Add products in the order
+            dto.setOrderProducts(order.getOrderProducts().stream().map(orderProduct -> {
+                OrderProductDTO productDTO = new OrderProductDTO();
+                productDTO.setProductId(orderProduct.getProduct().getId());
+                productDTO.setProductName(orderProduct.getProduct().getName());
+                productDTO.setPrice(orderProduct.getPrice());
+                productDTO.setQuantity(orderProduct.getQuantity());
+                return productDTO;
+            }).collect(Collectors.toList()));
+
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+
+
+
+
+
 
     // Get a specific order by its order number
     @GetMapping("/{orderNumber}")
@@ -103,4 +145,37 @@ public class OrderController {
         }
     }
 
+
+
+
+
+    // Update order status
+    @PutMapping("/{orderId}/status")
+    public ResponseEntity<String> updateOrderStatus(@PathVariable String orderId, @RequestParam String status) {
+        Order updatedOrder = orderService.updateOrderStatus(orderId, status);
+        if (updatedOrder != null) {
+            return ResponseEntity.ok("Order status updated successfully.");
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    // Get orders by status (for filtering)
+    @GetMapping("/status/{status}")
+    public List<OrderResponseDTO> getOrdersByStatus(@PathVariable String status) {
+        List<Order> orders = orderService.getOrdersByStatus(status);
+        return orders.stream().map(order -> {
+            OrderResponseDTO dto = new OrderResponseDTO();
+            dto.setOrderId(order.getOrderId());
+            dto.setAmount(order.getAmount());
+            dto.setStatus(order.getStatus());
+            dto.setCreatedAt(order.getCreatedAt().toString());
+            dto.setUpdatedAt(order.getUpdatedAt() != null ? order.getUpdatedAt().toString() : null);
+            dto.setUserId(order.getUser().getId());
+            return dto;
+        }).collect(Collectors.toList());
+    }
 }
+
+
+

@@ -18,6 +18,11 @@ import AdminBookUpload from "../pages/AdminPanel/AdminBookUpload.jsx";
 import UserProfile from "../pages/UserProfile/UserProfile.jsx";
 import AdminProductPage from "../pages/AdminPanel/AdminProductPage.jsx";
 import AdminDashboard from "../pages/AdminPanel/AdminDashboard.jsx";
+import OrderManagementDashboard from "../pages/AdminPanel/OrderManagementDashboard.jsx";
+
+
+//import CustomerBooklistPanel from "../pages/Booklist/CustomerBooklistPanel.jsx";
+//import AdminBooklistPanel from "../pages/Booklist/AdminBooklistPanel.jsx";
 
 const AppRoutes = () => {
     return (
@@ -27,6 +32,8 @@ const AppRoutes = () => {
                 <Route path="/register" element={<RegisterScreen />} />
                 <Route path="/" element={<Login />} />
                 <Route path="/verify" element={<VerifyScreen />} />
+
+
 
                 <Route element={<MainLayout />}>
                     <Route path="/products" element={<ProductCatalog />} />
@@ -42,6 +49,9 @@ const AppRoutes = () => {
                     <Route path="/profile" element={<UserProfile/>} />
                     <Route path="/edit-product" element={<AdminProductPage />} />
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />
+
+                    <Route path="/admin/orders" element={<OrderManagementDashboard/>} />
+
                 </Route>
             </Routes>
         </Router>

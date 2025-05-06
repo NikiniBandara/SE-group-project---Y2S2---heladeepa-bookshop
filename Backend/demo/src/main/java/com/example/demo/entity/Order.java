@@ -106,4 +106,11 @@ public class Order {
         OrderProduct orderProduct = new OrderProduct(this, product, quantity, price);
         orderProducts.add(orderProduct);
     }
+
+
+    // Method to update the status of the order
+    public void updateStatus(String newStatus) {
+        this.status = newStatus;
+        this.updatedAt = LocalDateTime.now();  // Update the timestamp when the status is changed
+    }
 }
