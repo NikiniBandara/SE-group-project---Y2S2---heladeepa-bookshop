@@ -21,8 +21,8 @@ import AdminDashboard from "../pages/AdminPanel/AdminDashboard.jsx";
 import OrderManagementDashboard from "../pages/AdminPanel/OrderManagementDashboard.jsx";
 
 
-import CustomerBooklistPanel from "../pages/Booklist/CustomerBooklistPanel.jsx";
-import AdminBooklistPanel from "../pages/Booklist/AdminBooklistPanel.jsx";
+//import CustomerBooklistPanel from "../pages/Booklist/CustomerBooklistPanel.jsx";
+//import AdminBooklistPanel from "../pages/Booklist/AdminBooklistPanel.jsx";
 
 const AppRoutes = () => {
     return (
@@ -52,9 +52,6 @@ const AppRoutes = () => {
 
                     <Route path="/admin/orders" element={<OrderManagementDashboard/>} />
 
-
-                    <Route path="/booklist" element={<CustomerBooklistPanel />} />
-                    <Route path="/adminbooklists" element={<AdminBooklistPanel />} />
                 </Route>
             </Routes>
         </Router>

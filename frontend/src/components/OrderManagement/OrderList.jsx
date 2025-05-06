@@ -17,7 +17,7 @@ const OrderList = ({ orders, onOrderSelect }) => {
           {orders.map(order => (
             <tr key={order.orderId}>
               <td className="px-4 py-2">{order.orderId}</td>
-              <td className="px-4 py-2">{order.user.name}</td>
+              <td className="px-4 py-2">{order.userName}</td>
               <td className="px-4 py-2">{order.status}</td>
               <td className="px-4 py-2">{order.amount}</td>
               <td className="px-4 py-2">

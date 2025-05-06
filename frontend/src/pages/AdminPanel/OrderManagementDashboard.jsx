@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import OrderList from '../../components/OrderManagement/OrderList.jsx';
 import OrderFilter from '../../components/OrderManagement/OrderFilter.jsx';
 import OrderSearch from '../../components/OrderManagement/OrderSearch.jsx';
-import OrderDetail from '../../components/OrderManagement/OrderDetail.jsx';
+import OrderDetailModal from '../../components/OrderManagement/OrderDetailModal.jsx';
 import { getOrders } from '../../api/orderApi.jsx';
 
 const OrderManagementDashboard = () => {
@@ -25,7 +25,6 @@ const OrderManagementDashboard = () => {
     });
   }, []);
 
-
   const handleSearch = (query) => {
     setSearchQuery(query);
     filterOrders(query, statusFilter);
@@ -39,7 +38,7 @@ const OrderManagementDashboard = () => {
   const filterOrders = (query, status) => {
     let filtered = orders.filter(order =>
       order.orderId.toLowerCase().includes(query.toLowerCase()) ||
-      order.user.name.toLowerCase().includes(query.toLowerCase())
+      order.userName.toLowerCase().includes(query.toLowerCase())
     );
 
     if (status !== 'All') {
@@ -54,6 +53,10 @@ const OrderManagementDashboard = () => {
     setSelectedOrder(order);
   };
 
+  const handleCloseModal = () => {
+    setSelectedOrder(null);
+  };
+
   return (
     <div className="container mx-auto p-4">
       <h1 className="text-2xl font-bold mb-4">Order Management Dashboard</h1>
@@ -66,7 +69,12 @@ const OrderManagementDashboard = () => {
         onOrderSelect={handleOrderSelect}
       />
 
-      {selectedOrder && <OrderDetail order={selectedOrder} />}
+      {selectedOrder && (
+        <OrderDetailModal
+          order={selectedOrder}
+          onClose={handleCloseModal}
+        />
+      )}
     </div>
   );
 };
