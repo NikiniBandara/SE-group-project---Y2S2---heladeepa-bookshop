@@ -40,12 +40,14 @@ const CustomerBooklistPanel = () => {
 
     const handleDelete = (id) => {
         axios.delete(`http://localhost:8080/api/booklists/delete/${id}`)
-            .then(() => window.location.reload());
+            .then(() => window.location.reload())
+            .catch(err => console.error("Delete failed:", err));
     };
 
     const handleSubmitBooklist = (id) => {
         axios.post(`http://localhost:8080/api/booklists/submit/${id}`)
-            .then(() => alert("Booklist submitted!"));
+            .then(() => alert("Booklist submitted!"))
+            .catch(err => console.error("Submit failed:", err));
     };
 
     return (
