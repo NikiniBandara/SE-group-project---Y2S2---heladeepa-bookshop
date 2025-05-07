@@ -28,6 +28,8 @@ public class Product {
 
     private String barcode;
 
+    private Integer stockThreshold;
+
 
     @ManyToOne
     @JoinColumn(name = "category_id")
@@ -148,6 +150,7 @@ public class Product {
         this.preOrderedQuantity = preOrderedQuantity;
     }
 
+
 // Helper method to check if a product is available for pre-order
     public boolean isAvailableForPreOrder() {
         return preOrderAvailable && releaseDate != null && releaseDate.isAfter(LocalDate.now());
@@ -161,6 +164,15 @@ public class Product {
     // Helper method to decrement pre-ordered quantity
     public void decrementPreOrderedQuantity(int quantity) {
         this.preOrderedQuantity = Math.max(0, this.preOrderedQuantity - quantity);
+    }
+
+
+    public Integer getStockThreshold() {
+        return stockThreshold;
+    }
+
+    public void setStockThreshold(Integer stockThreshold) {
+        this.stockThreshold = stockThreshold;
     }
 
     // toString Method

@@ -85,11 +85,16 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     // methods for pre-order functionality
     Page<Product> findByReleaseDateAfterAndPreOrderAvailableTrue(LocalDate date, Pageable pageable);
-    
+
     Page<Product> findByReleaseDateBetweenOrderByReleaseDateDesc(LocalDate startDate, LocalDate endDate, Pageable pageable);
-    
+
     @Query("SELECT p FROM Product p WHERE p.releaseDate <= :today AND p.preOrderAvailable = true")
     List<Product> findReleasedPreOrderProducts(@Param("today") LocalDate today);
+
+    // Fetch products with stock below their individual threshold
+    @Query("SELECT p FROM Product p WHERE p.stockThreshold IS NOT NULL AND p.stock <= p.stockThreshold")
+    List<Product> findByStockLessThanThreshold();
+
 }
 
 

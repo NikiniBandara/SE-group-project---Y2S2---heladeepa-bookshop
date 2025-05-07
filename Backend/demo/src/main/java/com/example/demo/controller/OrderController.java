@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -178,6 +179,35 @@ public class OrderController {
             dto.setUserId(order.getUser().getId());
             User user = userRepository.findById(order.getUser().getId()).orElseThrow(() -> new RuntimeException("User not found"));
             dto.setUserName(user.getName());
+            return dto;
+        }).collect(Collectors.toList());
+    }
+
+    // Get recent orders (last 7 days)
+    @GetMapping("/recent")
+    public List<OrderResponseDTO> getRecentOrders() {
+        LocalDateTime sevenDaysAgo = LocalDateTime.now().minusDays(7);
+        List<Order> orders = orderRepository.findByCreatedAtAfter(sevenDaysAgo);
+
+        return orders.stream().map(order -> {
+            OrderResponseDTO dto = new OrderResponseDTO();
+            dto.setOrderId(order.getOrderId());
+            dto.setAmount(order.getAmount());
+            dto.setStatus(order.getStatus());
+            dto.setCreatedAt(order.getCreatedAt().toString());
+            dto.setUpdatedAt(order.getUpdatedAt() != null ? order.getUpdatedAt().toString() : null);
+            dto.setUserId(order.getUser().getId());
+            dto.setUserName(order.getUser().getName());
+
+            dto.setOrderProducts(order.getOrderProducts().stream().map(orderProduct -> {
+                OrderProductDTO productDTO = new OrderProductDTO();
+                productDTO.setProductId(orderProduct.getProduct().getId());
+                productDTO.setProductName(orderProduct.getProduct().getName());
+                productDTO.setPrice(orderProduct.getPrice());
+                productDTO.setQuantity(orderProduct.getQuantity());
+                return productDTO;
+            }).collect(Collectors.toList()));
+
             return dto;
         }).collect(Collectors.toList());
     }

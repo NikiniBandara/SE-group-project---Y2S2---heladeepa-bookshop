@@ -1,10 +1,16 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.OrderAlertDTO;
+import com.example.demo.dto.StockAlertDTO;
 import com.example.demo.service.StockNotificationService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
-@RequestMapping("/api/stock")
+@RequestMapping("/api/admin/stock")
 public class StockNotificationController {
     private final StockNotificationService stockNotificationService;
 
@@ -22,5 +28,31 @@ public class StockNotificationController {
     public String checkStock(@PathVariable Long productId) {
         stockNotificationService.notifyUsersIfStockAvailable(productId);
         return "Stock checked and notification sent if applicable";
+    }
+
+    // Admin: Update stock threshold for a product
+    @PutMapping("/product/{productId}/threshold")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> updateStockThreshold(
+            @PathVariable Long productId,
+            @RequestParam Integer threshold) {
+        stockNotificationService.updateThreshold(productId, threshold);
+        return ResponseEntity.ok("Threshold updated successfully.");
+    }
+
+    // Admin: Get low-stock alerts
+    @GetMapping("/alerts/stock")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public ResponseEntity<List<StockAlertDTO>> getLowStockAlerts() {
+        List<StockAlertDTO> alerts = stockNotificationService.getLowStockAlerts();
+        return ResponseEntity.ok(alerts);
+    }
+
+    // Admin: Get recent order alerts
+    @GetMapping("/alerts/orders")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<List<OrderAlertDTO>> getOrderAlerts() {
+        List<OrderAlertDTO> alerts = stockNotificationService.getOrderAlerts();
+        return ResponseEntity.ok(alerts);
     }
 }
