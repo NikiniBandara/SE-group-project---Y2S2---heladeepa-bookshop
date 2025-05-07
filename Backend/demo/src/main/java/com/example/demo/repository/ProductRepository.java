@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -88,7 +89,7 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     Page<Product> findByReleaseDateBetweenOrderByReleaseDateDesc(LocalDate startDate, LocalDate endDate, Pageable pageable);
     
     @Query("SELECT p FROM Product p WHERE p.releaseDate <= :today AND p.preOrderAvailable = true")
-    List<Product> findReleasedPreOrderProducts(@Param("today") LocalDate today);
+    List<Product> findReleasedPreOrderProducts(@Param("today") LocalDate today);
 }
 
-}
+
