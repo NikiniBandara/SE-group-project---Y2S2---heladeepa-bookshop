@@ -3,6 +3,8 @@ package com.example.demo.entity;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import java.time.LocalDate;
+
 
 @Entity
 public class Product {
@@ -18,6 +20,10 @@ public class Product {
     private int stock;
     private String author;      // Added field for author
     private String publisher;   // Added field for publisher
+    private LocalDate releaseDate;
+    private boolean preOrderAvailable;
+    private int preOrderedQuantity; // Track total pre-ordered units
+
 
 
     private String barcode;
@@ -41,6 +47,8 @@ public class Product {
         this.author = author;
         this.publisher = publisher;
         this.category = category;
+        this.preOrderedQuantity = 0;
+
     }
 
     // Getters and Setters
@@ -114,6 +122,45 @@ public class Product {
 
     public void setBarcode(String barcode) {
         this.barcode = barcode;
+    }
+
+    public LocalDate getReleaseDate() {
+        return releaseDate;
+    }
+
+    public void setReleaseDate(LocalDate releaseDate) {
+        this.releaseDate = releaseDate;
+    }
+
+    public boolean isPreOrderAvailable() {
+        return preOrderAvailable;
+    }
+
+    public void setPreOrderAvailable(boolean preOrderAvailable) {
+        this.preOrderAvailable = preOrderAvailable;
+    }
+
+    public int getPreOrderedQuantity() {
+        return preOrderedQuantity;
+    }
+
+    public void setPreOrderedQuantity(int preOrderedQuantity) {
+        this.preOrderedQuantity = preOrderedQuantity;
+    }
+
+// Helper method to check if a product is available for pre-order
+    public boolean isAvailableForPreOrder() {
+        return preOrderAvailable && releaseDate != null && releaseDate.isAfter(LocalDate.now());
+    }
+
+    // Helper method to increment pre-ordered quantity
+    public void incrementPreOrderedQuantity(int quantity) {
+        this.preOrderedQuantity += quantity;
+    }
+
+    // Helper method to decrement pre-ordered quantity
+    public void decrementPreOrderedQuantity(int quantity) {
+        this.preOrderedQuantity = Math.max(0, this.preOrderedQuantity - quantity);
     }
 
     // toString Method
