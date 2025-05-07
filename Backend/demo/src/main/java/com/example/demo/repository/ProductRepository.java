@@ -82,5 +82,13 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT DISTINCT p.publisher FROM Product p WHERE p.publisher IS NOT NULL ORDER BY p.publisher")
     List<String> findDistinctPublishers();
 
+    // methods for pre-order functionality
+    Page<Product> findByReleaseDateAfterAndPreOrderAvailableTrue(LocalDate date, Pageable pageable);
+    
+    Page<Product> findByReleaseDateBetweenOrderByReleaseDateDesc(LocalDate startDate, LocalDate endDate, Pageable pageable);
+    
+    @Query("SELECT p FROM Product p WHERE p.releaseDate <= :today AND p.preOrderAvailable = true")
+    List<Product> findReleasedPreOrderProducts(@Param("today") LocalDate today);
+}
 
 }
