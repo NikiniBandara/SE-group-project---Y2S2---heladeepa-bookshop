@@ -181,8 +181,8 @@ const PreOrdersPage = () => {
                     <table className="min-w-full divide-y divide-gray-200">
                         <thead className="bg-gray-50">
                             <tr>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Book
+                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-1/3">
+                                    Book Details
                                 </th>
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Release Date
@@ -190,82 +190,74 @@ const PreOrdersPage = () => {
                                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Price
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                                    Quantity
+                                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Qty
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Status
                                 </th>
-                                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
                                     Actions
                                 </th>
                             </tr>
                         </thead>
                         <tbody className="bg-white divide-y divide-gray-200">
                             {preOrders.map((preOrder) => (
-                                <tr key={preOrder.id} className="hover:bg-gray-50">
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="flex items-center">
-                                            <div className="h-10 w-10 flex-shrink-0">
-                                                <img
-                                                    className="h-10 w-10 rounded-md object-cover"
-                                                    src={preOrder.productImageUrl || "/placeholder.svg"}
-                                                    alt={preOrder.productName}
-                                                />
+                                <tr key={preOrder.id} className="hover:bg-gray-50 transition-colors duration-150">
+                                    <td className="px-6 py-4">
+                                        <div className="flex flex-col">
+                                            <div className="text-sm font-semibold text-gray-900">
+                                                {preOrder.productName}
                                             </div>
-                                            <div className="ml-4">
-                                                <div className="text-sm font-medium text-gray-900">
-                                                    {preOrder.productName}
-                                                </div>
-                                                <div className="text-sm text-gray-500">
-                                                    {preOrder.author}
-                                                </div>
+                                            <div className="text-sm text-gray-500">
+                                                by {preOrder.author}
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                    <td className="px-6 py-4">
                                         <div className="text-sm text-gray-900">
                                             {formatDate(preOrder.releaseDate)}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
-                                        <div className="text-sm text-gray-900">
+                                    <td className="px-6 py-4">
+                                        <div className="text-sm font-medium text-gray-900">
                                             Rs. {preOrder.price.toFixed(2)}
                                         </div>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {preOrder.quantity}
+                                    <td className="px-6 py-4 text-center">
+                                        <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                            {preOrder.quantity}
+                                        </span>
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap">
+                                    <td className="px-6 py-4 text-center">
                                         {getStatusBadge(preOrder.status)}
                                     </td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                    <td className="px-6 py-4 text-center">
                                         {isReleased(preOrder) ? (
                                             <button
                                                 onClick={() => handleAddToCart(preOrder.productId)}
-                                                className="flex items-center text-green-600 hover:text-green-900"
+                                                className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-green-600 hover:text-green-900 hover:bg-green-50 rounded-md transition-colors duration-150"
                                             >
-                                                <ShoppingCart size={16} className="mr-1" />
+                                                <ShoppingCart size={16} className="mr-1.5" />
                                                 Add to Cart
                                             </button>
                                         ) : canCancelPreOrder(preOrder) ? (
                                             <button
                                                 onClick={() => handleCancelPreOrder(preOrder.id)}
-                                                className="text-red-600 hover:text-red-900"
+                                                className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-red-600 hover:text-red-900 hover:bg-red-50 rounded-md transition-colors duration-150"
                                             >
-                                                Cancel Pre-order
+                                                Cancel
                                             </button>
                                         ) : (
-                                        <span className="text-gray-400">
-                                                    {preOrder.status === "CANCELLED"
-                                                        ? "Cancelled"
-                                                        : preOrder.status === "PENDING" && new Date(preOrder.releaseDate) <= new Date()
-                                                            ? "Processing Release..."
-                                                            : "Cannot Cancel"}
-                                                </span>
-                                            )}
+                                            <span className="inline-flex items-center px-3 py-1.5 text-sm font-medium text-gray-500">
+                                                {preOrder.status === "CANCELLED"
+                                                    ? "Cancelled"
+                                                    : preOrder.status === "PENDING" && new Date(preOrder.releaseDate) <= new Date()
+                                                        ? "Processing Release..."
+                                                        : "Cannot Cancel"}
+                                            </span>
+                                        )}
                                     </td>
-
                                 </tr>
                             ))}
                         </tbody>

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/admin/stock")
+@RequestMapping("/api")
 public class StockNotificationController {
     private final StockNotificationService stockNotificationService;
 
@@ -18,20 +18,20 @@ public class StockNotificationController {
         this.stockNotificationService = stockNotificationService;
     }
 
-    @PostMapping("/subscribe")
+    @PostMapping("/stock/subscribe")
     public String subscribeForStockNotification(@RequestParam String email , @RequestParam Long productId) {
         stockNotificationService.subscribeForNotification(email, productId);
         return "Subscribed Successfully , You will be notified via an email when stock is available";
     }
 
-    @PostMapping("/check-stock/{productId}")
+    @PostMapping("/stock/check-stock/{productId}")
     public String checkStock(@PathVariable Long productId) {
         stockNotificationService.notifyUsersIfStockAvailable(productId);
         return "Stock checked and notification sent if applicable";
     }
 
     // Admin: Update stock threshold for a product
-    @PutMapping("/product/{productId}/threshold")
+    @PutMapping("/admin/stock/product/{productId}/threshold")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<?> updateStockThreshold(
             @PathVariable Long productId,
@@ -41,7 +41,7 @@ public class StockNotificationController {
     }
 
     // Admin: Get low-stock alerts
-    @GetMapping("/alerts/stock")
+    @GetMapping("/admin/stock/alerts/stock")
     @PreAuthorize("hasAuthority('ADMIN')")
     public ResponseEntity<List<StockAlertDTO>> getLowStockAlerts() {
         List<StockAlertDTO> alerts = stockNotificationService.getLowStockAlerts();
@@ -49,7 +49,7 @@ public class StockNotificationController {
     }
 
     // Admin: Get recent order alerts
-    @GetMapping("/alerts/orders")
+    @GetMapping("/admin/stock/alerts/orders")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<OrderAlertDTO>> getOrderAlerts() {
         List<OrderAlertDTO> alerts = stockNotificationService.getOrderAlerts();
