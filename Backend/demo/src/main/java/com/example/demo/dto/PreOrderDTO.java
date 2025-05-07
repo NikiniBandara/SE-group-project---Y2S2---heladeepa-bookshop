@@ -15,10 +15,10 @@ public class PreOrderDTO {
     private LocalDateTime orderDate;
     private LocalDate releaseDate;
     private String status;
-
+    
     public PreOrderDTO() {
     }
-
+    
     public PreOrderDTO(PreOrder preOrder) {
         this.id = preOrder.getId();
         this.productId = preOrder.getProduct().getId();
