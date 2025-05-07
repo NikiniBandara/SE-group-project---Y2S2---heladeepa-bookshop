@@ -4,6 +4,7 @@ import com.example.demo.dto.PreOrderDTO;
 import com.example.demo.service.PreOrderService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class PreOrderController {
 
     @Autowired
     private PreOrderService preOrderService;
-
+    
     /**
      * Create a new pre-order
      */
@@ -32,7 +33,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().build();
         }
     }
-
+    
     /**
      * Get all pre-orders for a user
      */
@@ -45,7 +46,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().build();
         }
     }
-
+    
     /**
      * Check if a user has pre-ordered a product
      */
@@ -60,7 +61,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().build();
         }
     }
-
+    
     /**
      * Cancel a pre-order
      */
@@ -75,7 +76,7 @@ public class PreOrderController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
-
+    
     /**
      * Get pre-order by ID
      */
@@ -88,4 +89,12 @@ public class PreOrderController {
             return ResponseEntity.badRequest().build();
         }
     }
+
+    // Add this to your existing PreOrderController
+@PostMapping("/process-released")
+@PreAuthorize("hasRole('ADMIN')")
+public ResponseEntity<String> processReleasedPreOrders() {
+    preOrderService.processReleasedPreOrders();
+    return ResponseEntity.ok("Released pre-orders processed successfully");
+}
 }

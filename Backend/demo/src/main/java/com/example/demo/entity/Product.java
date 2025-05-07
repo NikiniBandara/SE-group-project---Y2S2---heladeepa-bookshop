@@ -50,6 +50,7 @@ public class Product {
         this.publisher = publisher;
         this.category = category;
         this.preOrderedQuantity = 0;
+
     }
 
     // Getters and Setters
@@ -149,7 +150,8 @@ public class Product {
         this.preOrderedQuantity = preOrderedQuantity;
     }
 
-    // Helper method to check if a product is available for pre-order
+
+// Helper method to check if a product is available for pre-order
     public boolean isAvailableForPreOrder() {
         return preOrderAvailable && releaseDate != null && releaseDate.isAfter(LocalDate.now());
     }
@@ -163,6 +165,7 @@ public class Product {
     public void decrementPreOrderedQuantity(int quantity) {
         this.preOrderedQuantity = Math.max(0, this.preOrderedQuantity - quantity);
     }
+
 
     public Integer getStockThreshold() {
         return stockThreshold;
