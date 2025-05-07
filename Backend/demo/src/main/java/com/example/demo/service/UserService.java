@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import com.example.demo.dto.UserDTO;
 import com.example.demo.entity.Role;
 import com.example.demo.entity.User;
 import com.example.demo.repository.UserRepository;
@@ -13,8 +14,10 @@ import org.springframework.stereotype.Service;
 
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -126,5 +129,54 @@ public class UserService implements UserDetailsService {
             return jwtUtil.generateAccessToken(user);
         }
         return null;
+    }
+
+    public List<UserDTO> getAllUsers(){
+        return userRepository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .collect(Collectors.toList());
+    }
+
+    public UserDTO createUser(UserDTO userDTO) {
+        User user = new User();
+        user.setEmail(userDTO.getEmail());
+        user.setName(userDTO.getUsername());
+        user.setPassword(passwordEncoder.encode("defaultPassword")); // Set a default password
+        user.setRole(userDTO.getRole());
+        user.setAddress(userDTO.getAddress());
+        user.setPhone(userDTO.getPhone());
+        user.setEnabled(true);
+        userRepository.save(user);
+        return toDTO(userRepository.save(user));
+    }
+
+    public UserDTO updateUser(Long id, UserDTO dto) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        user.setName(dto.getUsername());
+        user.setRole(dto.getRole());
+        user.setAddress(dto.getAddress());
+        user.setPhone(dto.getPhone());
+
+        return toDTO(userRepository.save(user));
+    }
+
+    public void deleteUser(Long id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        userRepository.delete(user);
+    }
+
+    private UserDTO toDTO(User user) {
+        UserDTO dto = new UserDTO();
+        dto.setId(user.getId());
+        dto.setEmail(user.getEmail());
+        dto.setUsername(user.getName());
+        dto.setRole(user.getRole());
+        dto.setAddress(user.getAddress());
+        dto.setPhone(user.getPhone());
+        return dto;
     }
 }
