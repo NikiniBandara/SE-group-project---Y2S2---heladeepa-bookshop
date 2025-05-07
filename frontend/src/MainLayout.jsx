@@ -1,11 +1,12 @@
 import { Outlet, useLocation } from "react-router-dom";
-import Header from "../src/components/Header/Header.jsx";
-import AdminHeader from "../src/components/Header/AdminHeader.jsx";
+import AdminSidebar from "../src/components/Sidebar/AdminSidebar.jsx";
+import CustomerSidebar from "../src/components/Sidebar/CustomerSidebar.jsx";
 import { jwtDecode } from "jwt-decode";
+import { useState } from "react";
 
 const MainLayout = () => {
     const location = useLocation();
-
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const hideHeaderRoutes = ["/", "/register", "/forget-password", "/verify"];
 
     const accessToken = localStorage.getItem("accessToken");
@@ -20,15 +21,41 @@ const MainLayout = () => {
         }
     }
 
-    return (
-        <div>
-            {!hideHeaderRoutes.includes(location.pathname) && (
-                role === "[ADMIN]" ? <AdminHeader /> : <Header />
-            )}
+    const isAdminRoute = location.pathname.startsWith("/admin") || 
+                        location.pathname === "/upload/books" ||
+                        location.pathname === "/edit-product" ||
+                        location.pathname === "/promotions" ||
+                        location.pathname === "/manual-sales";
 
-            <div className="">
-                <Outlet />
-            </div>
+    return (
+        <div className="min-h-screen bg-gray-50">
+            {!hideHeaderRoutes.includes(location.pathname) && (
+                role === "[ADMIN]" && isAdminRoute ? (
+                    <div className="flex">
+                        <AdminSidebar 
+                            isCollapsed={isSidebarCollapsed} 
+                            onToggleCollapse={setIsSidebarCollapsed}
+                        />
+                        <div className={`flex-1 transition-all duration-300 ${
+                            isSidebarCollapsed ? "ml-20" : "ml-64"
+                        }`}>
+                            <Outlet />
+                        </div>
+                    </div>
+                ) : (
+                    <div className="flex">
+                        <CustomerSidebar 
+                            isCollapsed={isSidebarCollapsed} 
+                            onToggleCollapse={setIsSidebarCollapsed}
+                        />
+                        <div className={`flex-1 transition-all duration-300 ${
+                            isSidebarCollapsed ? "ml-20" : "ml-64"
+                        }`}>
+                            <Outlet />
+                        </div>
+                    </div>
+                )
+            )}
         </div>
     );
 };

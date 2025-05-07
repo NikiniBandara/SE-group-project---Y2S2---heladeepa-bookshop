@@ -23,6 +23,8 @@ import OrderManagementDashboard from "../pages/AdminPanel/OrderManagementDashboa
 import CustomerBooklistPanel from "../pages/Booklist/CustomerBooklistPanel.jsx";
 import AdminBooklistPanel from "../pages/Booklist/AdminBooklistPanel.jsx";
 import ManualSalesPage from "../pages/ManualSales/ManualSalesPage.jsx";
+import AdminUserManagement from "../pages/AdminPanel/AdminUserManagement.jsx";
+import PreOrdersPage from "../pages/PreOrders/PreOrdersPage.jsx";
 
 const AppRoutes = () => {
     return (
@@ -55,8 +57,8 @@ const AppRoutes = () => {
                     <Route path="/booklist" element={<CustomerBooklistPanel />} />
                     <Route path="/admin/booklist" element={<AdminBooklistPanel />} />
                     <Route path="/manual-sales" element={<ManualSalesPage />} />
-
-
+                    <Route path="/admin/users" element={<AdminUserManagement/>} />
+                    <Route path="/preorders" element={<PreOrdersPage />} />
                 </Route>
             </Routes>
         </Router>
