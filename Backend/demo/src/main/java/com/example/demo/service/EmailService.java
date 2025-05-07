@@ -2,6 +2,7 @@ package com.example.demo.service;
 
 import com.example.demo.entity.Order;
 import com.example.demo.entity.OrderProduct;
+import com.example.demo.entity.PreOrder;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
@@ -197,5 +198,18 @@ public class EmailService {
         message.setFrom("heladeepas@gmail.com"); // Change to the correct from address
 
         mailSender.send(message);
+    }
+
+    public void sendPreOrderUpdateEmail(String email, PreOrder preOrder) {
+        
+    }
+
+    public void sendPreOrderConfirmationEmail(String email, PreOrder preOrder) {
+    }
+
+    public void sendPreOrderCancellationEmail(String email, PreOrder preOrder) {
+    }
+
+    public void sendPreOrderAvailableEmail(String email, PreOrder preOrder) {
     }
 }

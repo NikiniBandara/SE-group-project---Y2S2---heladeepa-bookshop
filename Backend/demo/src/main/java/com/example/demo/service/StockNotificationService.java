@@ -1,19 +1,25 @@
 package com.example.demo.service;
 
+import com.example.demo.entity.Order;
 import com.example.demo.entity.Product;
 import com.example.demo.entity.StockNotification;
 import com.example.demo.entity.User;
-import com.example.demo.repository.CategoryRepository;
-import com.example.demo.repository.ProductRepository;
-import com.example.demo.repository.StockNotificationRepository;
-import com.example.demo.repository.UserRepository;
+import com.example.demo.repository.*;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.transaction.Transactional;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+import com.example.demo.dto.OrderAlertDTO;
+import com.example.demo.dto.StockAlertDTO;
+import com.example.demo.repository.OrderRepository;
+import com.example.demo.repository.ProductRepository;
+import com.example.demo.repository.StockNotificationRepository;
+import com.example.demo.repository.UserRepository;
 
+
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,12 +29,14 @@ public class StockNotificationService {
     private final ProductRepository productRepository;
     private final JavaMailSender mailSender;
     private final UserRepository userRepository;
+    private final OrderRepository orderRepository;
 
-    public StockNotificationService(StockNotificationRepository stockNotificationRepository, ProductRepository productRepository, JavaMailSender mailSender, UserRepository userRepository) {
+    public StockNotificationService(StockNotificationRepository stockNotificationRepository, ProductRepository productRepository, JavaMailSender mailSender, UserRepository userRepository, OrderRepository orderRepository) {
         this.stockNotificationRepository = stockNotificationRepository;
         this.productRepository = productRepository;
         this.mailSender = mailSender;
         this.userRepository = userRepository;
+        this.orderRepository = orderRepository;
     }
 
     public void subscribeForNotification(String email, Long productId) {
@@ -87,5 +95,33 @@ public class StockNotificationService {
             e.printStackTrace();
         }
     }
+
+    // Admin functionality
+    public void updateThreshold(Long productId, Integer threshold) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+        product.setStockThreshold(threshold);
+        productRepository.save(product);
+    }
+
+    public List<StockAlertDTO> getLowStockAlerts() {
+        List<Product> lowStockProducts = productRepository.findByStockLessThanThreshold();
+        return lowStockProducts.stream()
+                .map(p -> new StockAlertDTO(p.getId(), p.getName(), p.getStock(), p.getStockThreshold()))
+                .toList();
+    }
+
+    public List<OrderAlertDTO> getOrderAlerts() {
+        LocalDateTime recent = LocalDateTime.now().minusHours(24); // Last 24 hours
+        List<Order> recentOrders = orderRepository.findByCreatedAtAfter(recent);
+        return recentOrders.stream()
+                .map(o -> new OrderAlertDTO(
+                        o.getOrderId(),
+                        o.getUser().getName(),
+                        o.getCreatedAt(),
+                        o.getOrderProducts()))
+                .toList();
+    }
+
 }
 

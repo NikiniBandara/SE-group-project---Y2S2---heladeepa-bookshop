@@ -1,5 +1,5 @@
 // AdminDashboard.jsx
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {
     LineChart,
     Line,
@@ -8,6 +8,10 @@ import {
     Tooltip,
     ResponsiveContainer,
 } from 'recharts';
+import adminApi from '../../api/admin';
+import StockAlertCard from '../../components/Alerts/StockAlertCard';
+import OrderAlertCard from '../../components/Alerts/OrderAlertCard';
+
 
 const DashboardCard = ({ title, value, icon }) => (
     <div className="bg-white rounded-2xl shadow-md p-4 flex items-center space-x-4">
@@ -19,25 +23,41 @@ const DashboardCard = ({ title, value, icon }) => (
     </div>
 );
 
-const recentOrders = [
-    { id: 'ORD123', customerName: 'John Doe', total: 2400, date: '2025-04-20' },
-    { id: 'ORD124', customerName: 'Jane Smith', total: 3100, date: '2025-04-21' },
-    { id: 'ORD125', customerName: 'Sam Wilson', total: 1250, date: '2025-04-22' },
-];
-
-const monthlySalesData = [
-    { month: 'Jan', sales: 12000 },
-    { month: 'Feb', sales: 18500 },
-    { month: 'Mar', sales: 14200 },
-    { month: 'Apr', sales: 20400 },
-];
+// const recentOrders = [
+//     { id: 'ORD123', customerName: 'John Doe', total: 2400, date: '2025-04-20' },
+//     { id: 'ORD124', customerName: 'Jane Smith', total: 3100, date: '2025-04-21' },
+//     { id: 'ORD125', customerName: 'Sam Wilson', total: 1250, date: '2025-04-22' },
+// ];
 
 const AdminDashboard = () => {
-    // These values can be dynamically fetched from your backend
+    const [stockAlerts, setStockAlerts] = useState([]);
+    const [orderAlerts, setOrderAlerts] = useState([]);
+    const { getStockAlerts, getIncomingOrderAlerts } = adminApi;
+
+    useEffect(() => {
+        const fetchAlerts = async () => {
+            try {
+                const stockData = await getStockAlerts();
+                const orderData = await getIncomingOrderAlerts();
+                setStockAlerts(stockData || []);
+                setOrderAlerts(orderData || []);
+            } catch (err) {
+                console.error("Failed to fetch admin alerts:", err);
+            }
+        };
+        fetchAlerts();
+    }, []);
+
     const totalProducts = 128;
     const totalOrders = 45;
     const monthlySales = 20400;
-    const lowStockCount = 7;
+
+    const monthlySalesData = [
+        { month: 'Jan', sales: 12000 },
+        { month: 'Feb', sales: 18500 },
+        { month: 'Mar', sales: 14200 },
+        { month: 'Apr', sales: 20400 },
+    ];
 
     return (
         <div className="p-6">
@@ -48,33 +68,34 @@ const AdminDashboard = () => {
                 <DashboardCard title="Total Products" value={totalProducts} icon="📦" />
                 <DashboardCard title="Total Orders" value={totalOrders} icon="🛒" />
                 <DashboardCard title="Sales This Month" value={`Rs. ${monthlySales}`} icon="💵" />
-                <DashboardCard title="Low Stock Items" value={lowStockCount} icon="🔻" />
+                <DashboardCard title="Low Stock Items" value={stockAlerts.length} icon="🔻" />
+            </div>
+
+            {/* Low Stock Products */}
+            <div className="mt-10">
+                <h2 className="text-lg font-semibold mb-4">🚨 Low Stock Alerts</h2>
+                <div>
+                    {stockAlerts.length === 0 ? (
+                        <p className="text-gray-500">No low-stock items at the moment.</p>
+                    ) : (
+                        stockAlerts.map((product) => (
+                            <StockAlertCard key={product.productId} product={product} />
+                        ))
+                    )}
+                </div>
             </div>
 
             {/* Recent Orders */}
             <div className="mt-10">
-                <h2 className="text-lg font-semibold mb-4">🕒 Recent Orders</h2>
-                <div className="overflow-x-auto">
-                    <table className="min-w-full bg-white rounded-xl shadow-md overflow-hidden">
-                        <thead className="bg-gray-100">
-                        <tr>
-                            <th className="text-left p-3">Order ID</th>
-                            <th className="text-left p-3">Customer</th>
-                            <th className="text-left p-3">Total</th>
-                            <th className="text-left p-3">Date</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {recentOrders.map((order) => (
-                            <tr key={order.id} className="border-t">
-                                <td className="p-3">{order.id}</td>
-                                <td className="p-3">{order.customerName}</td>
-                                <td className="p-3">Rs. {order.total}</td>
-                                <td className="p-3">{order.date}</td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
+                <h2 className="text-lg font-semibold mb-4">📦 Incoming Orders (Last 24h)</h2>
+                <div>
+                    {orderAlerts.length === 0 ? (
+                        <p className="text-gray-500">No recent orders.</p>
+                    ) : (
+                        orderAlerts.map((order) => (
+                            <OrderAlertCard key={order.orderId} order={order} />
+                        ))
+                    )}
                 </div>
             </div>
 
