@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -82,5 +83,16 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query("SELECT DISTINCT p.publisher FROM Product p WHERE p.publisher IS NOT NULL ORDER BY p.publisher")
     List<String> findDistinctPublishers();
 
+    // methods for pre-order functionality
+    Page<Product> findByReleaseDateAfterAndPreOrderAvailableTrue(LocalDate date, Pageable pageable);
+
+    Page<Product> findByReleaseDateBetweenOrderByReleaseDateDesc(LocalDate startDate, LocalDate endDate, Pageable pageable);
+
+    @Query("SELECT p FROM Product p WHERE p.releaseDate <= :today AND p.preOrderAvailable = true")
+    List<Product> findReleasedPreOrderProducts(@Param("today") LocalDate today);
+
+    // Fetch products with stock below their individual threshold
+    @Query("SELECT p FROM Product p WHERE p.stockThreshold IS NOT NULL AND p.stock <= p.stockThreshold")
+    List<Product> findByStockLessThanThreshold();
 
 }
