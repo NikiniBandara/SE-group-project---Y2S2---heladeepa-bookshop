@@ -49,6 +49,7 @@ const AppRoutes = () => {
                     <Route path="/cancel" element={<PaymentCancel/>} />
                     <Route path="/upload/books" element={<AdminBookUpload />} />
                     <Route path="/profile" element={<UserProfile/>} />
+                    <Route path="/admin/profile" element={<UserProfile/>} />
                     <Route path="/edit-product" element={<AdminProductPage />} />
                     <Route path="/admin/dashboard" element={<AdminDashboard />} />
 

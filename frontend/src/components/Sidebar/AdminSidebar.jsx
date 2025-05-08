@@ -9,8 +9,8 @@ import {
     ShoppingCart,
     BookOpen,
     LogOut,
-    Menu,
     User,
+    Shield,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -42,12 +42,6 @@ const AdminSidebar = ({ isCollapsed, onToggleCollapse }) => {
             onToggleCollapse(true);
         }
     }, [isHovered, isCollapsed, onToggleCollapse]);
-
-    const handleToggle = () => {
-        onToggleCollapse(!isCollapsed);
-        // Reset hover state when manually toggling
-        setIsHovered(false);
-    };
 
     const menuItems = [
         {
@@ -100,15 +94,26 @@ const AdminSidebar = ({ isCollapsed, onToggleCollapse }) => {
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
-            {/* Toggle Button */}
-            <button
-                onClick={handleToggle}
-                className="absolute -right-3 top-6 bg-[#8D6E63] p-1 rounded-full text-white hover:bg-[#A1887F] transition-colors"
-            >
-                <Menu size={20} />
-            </button>
+            {/* Logo and Brand Name */}
+            <div className="h-24 flex flex-col items-center justify-center px-4 border-b border-[#8D6E63]">
+                <div className="flex items-center justify-center mb-2">
+                    <div className="relative">
+                        <BookOpenCheck size={32} className="text-[#F5E6CA]" />
+                        <Shield size={16} className="absolute -top-1 -right-1 text-[#8D6E63]" />
+                    </div>
+                </div>
+                {!isCollapsed && (
+                    <div className="text-center">
+                        <h1 className="font-bold text-xl text-[#F5E6CA]">Heladeepa</h1>
+                        <div className="flex items-center justify-center space-x-1">
+                            <p className="text-[#D7CCC8] text-sm">Stationaries</p>
+                            <span className="text-[#8D6E63] text-xs font-bold">ADMIN</span>
+                        </div>
+                    </div>
+                )}
+            </div>
 
-            {/* Logo with Greeting */}
+            {/* User Greeting */}
             <div className="h-16 flex items-center px-4 border-b border-[#8D6E63]">
                 {!isCollapsed ? (
                     <div>
@@ -128,11 +133,11 @@ const AdminSidebar = ({ isCollapsed, onToggleCollapse }) => {
                     <Link
                         key={item.path}
                         to={item.path}
-                        className={`flex items-center px-4 py-3 transition-colors relative ${
+                        className={`flex items-center px-5 py-4 mb-2 transition-colors relative ${
                             location.pathname === item.path
                                 ? "bg-[#8D6E63] text-white"
                                 : "text-[#D7CCC8] hover:bg-[#8D6E63]"
-                        } ${isCollapsed ? "justify-center" : ""}`}
+                        } ${isCollapsed ? "justify-center px-4" : ""}`}
                     >
                         <span className={`${isCollapsed ? "flex justify-center" : ""}`}>{item.icon}</span>
                         {!isCollapsed && (
@@ -145,7 +150,7 @@ const AdminSidebar = ({ isCollapsed, onToggleCollapse }) => {
             {/* Profile and Logout */}
             <div className="absolute bottom-0 w-full p-4 border-t border-[#8D6E63] space-y-2">
                 <Link
-                    to="/profile"
+                    to="/admin/profile"
                     className={`flex items-center w-full px-4 py-2 text-[#D7CCC8] hover:bg-[#8D6E63] transition-colors rounded-lg ${
                         isCollapsed ? "justify-center" : ""
                     }`}
@@ -170,4 +175,4 @@ const AdminSidebar = ({ isCollapsed, onToggleCollapse }) => {
     );
 };
 
-export default AdminSidebar; 
+export default AdminSidebar;
