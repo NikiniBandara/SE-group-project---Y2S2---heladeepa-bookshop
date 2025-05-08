@@ -25,7 +25,8 @@ const MainLayout = () => {
                         location.pathname === "/upload/books" ||
                         location.pathname === "/edit-product" ||
                         location.pathname === "/promotions" ||
-                        location.pathname === "/manual-sales";
+                        location.pathname === "/manual-sales" ||
+                        location.pathname === "/admin/profile";
 
     return (
         <div className="min-h-screen bg-gray-50">

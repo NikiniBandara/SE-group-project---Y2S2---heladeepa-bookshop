@@ -6,9 +6,9 @@ import {
     BookOpen,
     User,
     LogOut,
-    Menu,
     ShoppingBag,
     CalendarClock,
+    BookOpenCheck,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -41,12 +41,6 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
             onToggleCollapse(true);
         }
     }, [isHovered, isCollapsed, onToggleCollapse]);
-
-    const handleToggle = () => {
-        onToggleCollapse(!isCollapsed);
-        // Reset hover state when manually toggling
-        setIsHovered(false);
-    };
 
     const menuItems = [
         {
@@ -90,15 +84,20 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
-            {/* Toggle Button */}
-            <button
-                onClick={handleToggle}
-                className="absolute -right-3 top-6 bg-[#A1887F] p-1 rounded-full text-white hover:bg-[#BCAAA4] transition-colors"
-            >
-                <Menu size={20} />
-            </button>
+            {/* Logo and Brand Name */}
+            <div className="h-24 flex flex-col items-center justify-center px-4 border-b border-[#A1887F]">
+                <div className="flex items-center justify-center mb-2">
+                    <BookOpenCheck size={32} className="text-[#F5E6CA]" />
+                </div>
+                {!isCollapsed && (
+                    <div className="text-center">
+                        <h1 className="font-bold text-xl text-[#F5E6CA]">Heladeepa</h1>
+                        <p className="text-[#D7CCC8] text-sm">Stationaries</p>
+                    </div>
+                )}
+            </div>
 
-            {/* Logo with Greeting */}
+            {/* User Greeting */}
             <div className="h-16 flex items-center px-4 border-b border-[#A1887F]">
                 {!isCollapsed ? (
                     <div>
@@ -118,11 +117,11 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
                     <Link
                         key={item.path}
                         to={item.path}
-                        className={`flex items-center px-4 py-3 transition-colors relative ${
+                        className={`flex items-center px-5 py-4 mb-2 transition-colors relative ${
                             location.pathname === item.path
                                 ? "bg-[#A1887F] text-white"
                                 : "text-[#D7CCC8] hover:bg-[#9E8D85]"
-                        } ${isCollapsed ? "justify-center" : ""}`}
+                        } ${isCollapsed ? "justify-center px-4" : ""}`}
                     >
                         <span className={`${isCollapsed ? "flex justify-center" : ""}`}>{item.icon}</span>
                         {!isCollapsed && (
@@ -165,4 +164,4 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
     );
 };
 
-export default CustomerSidebar; 
+export default CustomerSidebar;

@@ -61,13 +61,13 @@ const PreOrderButton = ({ productId, email }) => {
         <button
             onClick={handlePreOrder}
             disabled={isLoading || isPreOrdered}
-            className={`flex items-center justify-center space-x-2 px-6 py-3 rounded-lg transition-colors ${
+            className={`flex items-center justify-center space-x-2 px-4 py-2 rounded-lg transition ${
                 isPreOrdered
-                    ? "bg-green-600 text-white cursor-not-allowed"
-                    : "bg-amber-600 text-white hover:bg-amber-700"
+                    ? "bg-[#8D6E63] text-white cursor-not-allowed opacity-70"
+                    : "bg-[#8D6E63] text-white hover:bg-[#5D4037]"
             } ${isLoading ? "opacity-70 cursor-wait" : ""}`}
         >
-            <Calendar size={20} />
+            <Calendar size={16} />
             <span>
                 {isLoading ? "Processing..." : isPreOrdered ? "Pre-ordered" : "Pre-order Now"}
             </span>
