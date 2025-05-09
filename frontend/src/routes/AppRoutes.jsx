@@ -25,41 +25,47 @@ import AdminBooklistPanel from "../pages/Booklist/AdminBooklistPanel.jsx";
 import ManualSalesPage from "../pages/ManualSales/ManualSalesPage.jsx";
 import AdminUserManagement from "../pages/AdminPanel/AdminUserManagement.jsx";
 import PreOrdersPage from "../pages/PreOrders/PreOrdersPage.jsx";
+import ProtectedRoute from "../components/ProtectedRoute.jsx";
+import Error403 from "../pages/Error/Error403.jsx";
 
 const AppRoutes = () => {
     return (
         <Router>
             <Routes>
-                <Route path="/forget-password" element={<ForgetPasswordFlow />} />
-                <Route path="/register" element={<RegisterScreen />} />
+                {/* Public Routes */}
                 <Route path="/" element={<Login />} />
+                <Route path="/register" element={<RegisterScreen />} />
+                <Route path="/forget-password" element={<ForgetPasswordFlow />} />
                 <Route path="/verify" element={<VerifyScreen />} />
+                <Route path="/403" element={<Error403 />} />
 
-
-
+                {/* Layout Routes */}
                 <Route element={<MainLayout />}>
+                    {/* Customer routes (open access) */}
                     <Route path="/products" element={<ProductCatalog />} />
-                    <Route path="/test" element={<Test />} />
-                    <Route path="/cart" element={<Cart />} />
-                    <Route path="/promotions" element={<AdminPromotionsPanel />} />
-                    <Route path="/products/:id" element={<ProductDetail/>}/>
+                    <Route path="/products/:id" element={<ProductDetail />} />
                     <Route path="/wishlist" element={<Wishlist />} />
-                    <Route path="/checkout" element={<PayHerePaymentForm/>} />
+                    <Route path="/cart" element={<Cart />} />
+                    <Route path="/checkout" element={<PayHerePaymentForm />} />
                     <Route path="/status" element={<PaymentStatusPage />} />
-                    <Route path="/cancel" element={<PaymentCancel/>} />
-                    <Route path="/upload/books" element={<AdminBookUpload />} />
-                    <Route path="/profile" element={<UserProfile/>} />
-                    <Route path="/admin/profile" element={<UserProfile/>} />
-                    <Route path="/edit-product" element={<AdminProductPage />} />
-                    <Route path="/admin/dashboard" element={<AdminDashboard />} />
-
-                    <Route path="/admin/orders" element={<OrderManagementDashboard/>} />
-
+                    <Route path="/cancel" element={<PaymentCancel />} />
+                    <Route path="/profile" element={<UserProfile />} />
                     <Route path="/booklist" element={<CustomerBooklistPanel />} />
-                    <Route path="/admin/booklist" element={<AdminBooklistPanel />} />
-                    <Route path="/manual-sales" element={<ManualSalesPage />} />
-                    <Route path="/admin/users" element={<AdminUserManagement/>} />
                     <Route path="/preorders" element={<PreOrdersPage />} />
+                    <Route path="/test" element={<Test />} />
+
+                    {/* Protected Admin routes */}
+                    <Route element={<ProtectedRoute requiredRole="[ADMIN]" />}>
+                        <Route path="/upload/books" element={<AdminBookUpload />} />
+                        <Route path="/edit-product" element={<AdminProductPage />} />
+                        <Route path="/promotions" element={<AdminPromotionsPanel />} />
+                        <Route path="/manual-sales" element={<ManualSalesPage />} />
+                        <Route path="/admin/profile" element={<UserProfile />} />
+                        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+                        <Route path="/admin/booklist" element={<AdminBooklistPanel />} />
+                        <Route path="/admin/users" element={<AdminUserManagement />} />
+                        <Route path="/admin/orders" element={<OrderManagementDashboard />} />
+                    </Route>
                 </Route>
             </Routes>
         </Router>
