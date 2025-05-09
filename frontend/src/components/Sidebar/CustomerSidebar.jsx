@@ -8,7 +8,6 @@ import {
     LogOut,
     ShoppingBag,
     CalendarClock,
-    BookOpenCheck,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -78,27 +77,14 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
 
     return (
         <div
-            className={`bg-[#8D6E63] text-white h-screen fixed left-0 top-0 transition-all duration-300 ${
+            className={`bg-[#8D6E63] text-white h-screen fixed left-0 top-16 transition-all duration-300 ${
                 isCollapsed ? "w-20" : "w-64"
             }`}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
         >
-            {/* Logo and Brand Name */}
-            <div className="h-24 flex flex-col items-center justify-center px-4 border-b border-[#A1887F]">
-                <div className="flex items-center justify-center mb-2">
-                    <BookOpenCheck size={32} className="text-[#F5E6CA]" />
-                </div>
-                {!isCollapsed && (
-                    <div className="text-center">
-                        <h1 className="font-bold text-xl text-[#F5E6CA]">Heladeepa</h1>
-                        <p className="text-[#D7CCC8] text-sm">Stationaries</p>
-                    </div>
-                )}
-            </div>
-
             {/* User Greeting */}
-            <div className="h-16 flex items-center px-4 border-b border-[#A1887F]">
+            <div className="h-20 flex items-center px-6 border-b border-[#A1887F]">
                 {!isCollapsed ? (
                     <div>
                         <h1 className="font-bold text-xl">Welcome,</h1>
@@ -112,12 +98,12 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
             </div>
 
             {/* Navigation Links */}
-            <nav className="mt-4">
+            <nav className="mt-6 px-3">
                 {menuItems.map((item) => (
                     <Link
                         key={item.path}
                         to={item.path}
-                        className={`flex items-center px-5 py-4 mb-2 transition-colors relative ${
+                        className={`flex items-center px-5 py-4 mb-3 transition-colors relative rounded-lg ${
                             location.pathname === item.path
                                 ? "bg-[#A1887F] text-white"
                                 : "text-[#D7CCC8] hover:bg-[#9E8D85]"
@@ -136,23 +122,14 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
                 ))}
             </nav>
 
-            {/* Profile and Logout */}
-            <div className="absolute bottom-0 w-full p-4 border-t border-[#A1887F] space-y-2">
-                <Link
-                    to="/profile"
-                    className={`flex items-center w-full px-4 py-2 text-[#D7CCC8] hover:bg-[#9E8D85] transition-colors rounded-lg ${
-                        isCollapsed ? "justify-center" : ""
-                    }`}
-                >
-                    <User size={20} />
-                    {!isCollapsed && <span className="ml-4 text-sm font-medium">Profile</span>}
-                </Link>
+            {/* Logout */}
+            <div className="absolute bottom-0 w-full p-6">
                 <button
                     onClick={() => {
                         localStorage.removeItem("accessToken");
                         window.location.href = "/";
                     }}
-                    className={`flex items-center w-full px-4 py-2 text-[#D7CCC8] hover:bg-[#9E8D85] transition-colors rounded-lg ${
+                    className={`flex items-center w-full px-4 py-3 text-[#D7CCC8] hover:bg-[#9E8D85] transition-colors rounded-lg ${
                         isCollapsed ? "justify-center" : ""
                     }`}
                 >

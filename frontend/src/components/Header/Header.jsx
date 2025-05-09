@@ -1,16 +1,28 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { ShoppingCart, Menu, X, User, Heart, LogOut, UserCircle } from "lucide-react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { Menu, User, LogOut, UserCircle } from "lucide-react";
 import { jwtDecode } from "jwt-decode";
-import axios from "axios";
+import { BookOpenCheck, Shield } from "lucide-react";
+import SearchBar from "../SearchBar/SearchBar";
 
-const Header = () => {
+const Header = ({ isSidebarCollapsed, onToggleSidebar }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDropdownOpen, setIsDropdownOpen] = useState(false);
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
-    const [cartCount, setCartCount] = useState(0);
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
     const navigate = useNavigate();
+    const location = useLocation();
+    let role = null;
+
+    useEffect(() => {
+        const handleResize = () => {
+            setIsMobile(window.innerWidth < 768);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
 
     useEffect(() => {
         const accessToken = localStorage.getItem("accessToken");
@@ -18,103 +30,86 @@ const Header = () => {
             try {
                 const decoded = jwtDecode(accessToken);
                 setUsername(decoded.name);
-                setEmail(decoded.sub); // Set email state
+                setEmail(decoded.sub);
+                role = decoded.role;
             } catch (error) {
                 console.error("Error decoding token", error);
             }
         }
     }, []);
 
-    useEffect(() => {
-        if (email) {
-            fetchCart();
-        }
-    }, [email]); // Fetch cart only after email is set
+    const isAdminRoute = location.pathname.startsWith("/admin") || 
+                        location.pathname === "/upload/books" ||
+                        location.pathname === "/edit-product" ||
+                        location.pathname === "/promotions" ||
+                        location.pathname === "/manual-sales" ||
+                        location.pathname === "/admin/profile";
 
-    const fetchCart = async () => {
-        try {
-            const response = await axios.get(`http://localhost:8080/api/cart/${email}`, {
-                headers: { Authorization: `Bearer ${localStorage.getItem("accessToken")}` },
-            });
-            setCartCount(response.data.length);
-        } catch (error) {
-            console.error("Error fetching cart items", error);
-        }
-    };
+    const isAdmin = role === "[ADMIN]" && isAdminRoute;
 
     return (
-        <header className="bg-[#8D6E63] text-white p-4 shadow-md w-full px-6 relative z-50">
-            <div className="flex justify-between items-center">
-                {/* Logo */}
-                <Link to="/" className="text-2xl font-bold">BookShop</Link>
+        <header className={`fixed top-0 right-0 left-0 h-16 z-40 ${
+            isAdmin ? "bg-[#5D4037]" : "bg-[#8D6E63]"
+        } text-white border-b ${
+            isAdmin ? "border-[#8D6E63]" : "border-[#A1887F]"
+        }`}>
+            <div className="h-full px-4 flex items-center justify-between">
+                <div className="flex items-center">
+                    {isMobile && (
+                        <button
+                            onClick={onToggleSidebar}
+                            className="p-2 rounded-md hover:bg-opacity-20 hover:bg-white mr-4"
+                        >
+                            <Menu size={24} className="text-[#F5E6CA]" />
+                        </button>
+                    )}
+                    <div className="flex items-center">
+                        <div className="relative">
+                            <BookOpenCheck size={32} className="text-[#F5E6CA]" />
+                            {isAdmin && <Shield size={16} className="absolute -top-1 -right-1 text-[#8D6E63]" />}
+                        </div>
+                        <div className="ml-3">
+                            <h1 className="font-bold text-xl text-[#F5E6CA]">Heladeepa</h1>
+                            <div className="flex items-center space-x-1">
+                                <p className="text-[#D7CCC8] text-sm">Stationaries</p>
+                                {isAdmin && <span className="text-[#F5E6CA] text-xs font-bold">ADMIN</span>}
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                {/* Desktop Navigation */}
-                <nav className="hidden md:flex space-x-6">
-                    <Link to="/products" className="hover:text-[#D7CCC8]">Home</Link>
-                    <Link to="/shop" className="hover:text-[#D7CCC8]">Shop</Link>
-                    <Link to="/booklist" className="hover:text-[#D7CCC8]">Booklist Upload</Link>
-                    <Link to="/categories" className="hover:text-[#D7CCC8]">Categories</Link>
-                    <Link to="/contact" className="hover:text-[#D7CCC8]">Contact</Link>
-                </nav>
+                {/* Search Bar - Only visible for customer routes */}
+                {!isAdminRoute && (
+                    <div className="flex-1 max-w-2xl mx-8">
+                        <SearchBar />
+                    </div>
+                )}
 
-                {/* Cart, User Icon, and Mobile Menu Button */}
-                <div className="flex items-center space-x-6">
-                    {/* Cart Icon with Dynamic Count */}
-                    <Link to="/cart" className="relative">
-                        <ShoppingCart size={24} />
-                        {cartCount > 0 && (
-                            <span className="absolute -top-2 -right-2 bg-red-500 text-xs rounded-full px-2">
-                                {cartCount}
-                            </span>
-                        )}
-                    </Link>
-
-                    {/* User Icon and Dropdown */}
+                {/* Right side icons */}
+                <div className="flex items-center space-x-4">
                     <div className="relative">
                         <button
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                            className="cursor-pointer flex items-center space-x-2"
+                            className="p-2 rounded-md hover:bg-opacity-20 hover:bg-white"
                         >
-                            <User size={30} className="hover:opacity-80 transition" />
+                            <User size={24} className="text-[#F5E6CA]" />
                         </button>
-
-                        {/* Dropdown Menu */}
                         {isDropdownOpen && (
-                            <div className="absolute right-0 mt-3 w-64 bg-white text-[#5D4037] shadow-lg rounded-lg overflow-hidden
-                                            transform transition duration-200 z-50 border border-gray-200">
-                                {/* Greeting */}
+                            <div className="absolute right-0 mt-2 w-64 bg-white text-[#5D4037] shadow-lg rounded-lg overflow-hidden transform transition duration-200 z-50 border border-gray-200">
                                 <div className="px-6 py-4 bg-[#BCAAA4] text-[#5D4037] font-semibold text-lg flex items-center space-x-3">
                                     <UserCircle size={30} />
                                     <span>Hello, {username}</span>
                                 </div>
-
-                                {/* Divider */}
                                 <hr className="border-gray-300" />
-
-                                {/* Profile */}
                                 <Link
-                                    to="/profile"
+                                    to={isAdmin ? "/admin/profile" : "/profile"}
                                     className="flex items-center px-6 py-4 hover:bg-[#D7CCC8] transition space-x-4 text-lg"
                                     onClick={() => setIsDropdownOpen(false)}
                                 >
                                     <UserCircle size={24} />
                                     <span>Profile</span>
                                 </Link>
-
-                                {/* Wishlist */}
-                                <Link
-                                    to="/wishlist"
-                                    className="flex items-center px-6 py-4 hover:bg-[#D7CCC8] transition space-x-4 text-lg"
-                                    onClick={() => setIsDropdownOpen(false)}
-                                >
-                                    <Heart size={24} />
-                                    <span>Wishlist</span>
-                                </Link>
-
-                                {/* Divider */}
                                 <hr className="border-gray-300" />
-
-                                {/* Logout */}
                                 <button
                                     className="flex items-center w-full text-left px-6 py-4 bg-[#D7CCC8] hover:bg-[#BCAAA4] transition space-x-4 text-lg"
                                     onClick={() => {
@@ -129,24 +124,8 @@ const Header = () => {
                             </div>
                         )}
                     </div>
-
-                    {/* Mobile Menu Button */}
-                    <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-                        {isMenuOpen ? <X size={30} /> : <Menu size={30} />}
-                    </button>
                 </div>
             </div>
-
-            {/* Mobile Navigation */}
-            {isMenuOpen && (
-                <nav className="md:hidden bg-[#5D4037] text-center py-4 z-50 relative">
-                    <Link to="/" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Home</Link>
-                    <Link to="/shop" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Shop</Link>
-                    <Link to="/booklist" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Booklist Upload</Link>
-                    <Link to="/categories" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Categories</Link>
-                    <Link to="/contact" className="block py-3 text-[#D7CCC8] hover:bg-[#8D6E63]">Contact</Link>
-                </nav>
-            )}
         </header>
     );
 };

@@ -3,7 +3,6 @@ import axios from "axios";
 import ProductCard from "./ProductCard.jsx";
 import CategorySidebar from "../../components/Category/CategorySidebar.jsx";
 import CategoryDropdown from "../../components/Category/CategoryDropdown.jsx";
-import SearchBar from "../../components/SearchBar/SearchBar.jsx";
 import { jwtDecode } from "jwt-decode";
 import { useNavigate } from "react-router-dom";
 import FilterSidebar from "../../components/Filter/FilterSidebar.jsx";
@@ -107,8 +106,6 @@ const ProductCatalog = () => {
 
     return (
         <div className="min-h-screen bg-[#F5E6CA] p-6">
-            <SearchBar />
-
             {/* Promotion Banner */}
             {promotions.length > 0 && (
                 <div className="bg-yellow-300 p-4 rounded-lg mb-6 shadow-md">
@@ -148,7 +145,6 @@ const ProductCatalog = () => {
                     </div>
                 </div>
             )}
-
 
             <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
                 <h2 className="text-3xl font-bold text-[#5D4037]">
