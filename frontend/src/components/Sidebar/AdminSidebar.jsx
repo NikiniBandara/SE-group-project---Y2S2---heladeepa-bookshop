@@ -10,7 +10,6 @@ import {
     BookOpen,
     LogOut,
     User,
-    Shield,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -97,10 +96,7 @@ const AdminSidebar = ({ isCollapsed, onToggleCollapse }) => {
             {/* Logo and Brand Name */}
             <div className="h-24 flex flex-col items-center justify-center px-4 border-b border-[#8D6E63]">
                 <div className="flex items-center justify-center mb-2">
-                    <div className="relative">
-                        <BookOpenCheck size={32} className="text-[#F5E6CA]" />
-                        <Shield size={16} className="absolute -top-1 -right-1 text-[#8D6E63]" />
-                    </div>
+                    <BookOpenCheck size={32} className="text-[#F5E6CA]" />
                 </div>
                 {!isCollapsed && (
                     <div className="text-center">
