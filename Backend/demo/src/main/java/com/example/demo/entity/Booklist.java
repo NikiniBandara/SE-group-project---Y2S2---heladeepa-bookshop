@@ -17,8 +17,7 @@ public class Booklist {
 
     @ElementCollection
     @CollectionTable(name = "booklist_books", joinColumns = @JoinColumn(name = "booklist_id"))
-    @Column(name = "book")
-    private List<String> books;
+    private List<BookItem> books;
 
     @Enumerated(EnumType.STRING)
     private BooklistStatus status;
@@ -41,7 +40,7 @@ public class Booklist {
     public Booklist() {
     }
 
-    public Booklist(String name, List<String> books, BooklistStatus status, String customerEmail, LocalDateTime submittedDate) {
+    public Booklist(String name, List<BookItem> books, BooklistStatus status, String customerEmail, LocalDateTime submittedDate) {
         this.name = name;
         this.books = books;
         this.status = status;
@@ -62,13 +61,14 @@ public class Booklist {
         this.name = name;
     }
 
-    public List<String> getBooks() {
+    public List<BookItem> getBooks() {
         return books;
     }
 
-    public void setBooks(List<String> books) {
+    public void setBooks(List<BookItem> books) {
         this.books = books;
     }
+
 
     public BooklistStatus getStatus() {
         return status;
