@@ -1,14 +1,20 @@
 package com.example.demo.controller;
 
+import com.example.demo.entity.BookItem;
 import  com.example.demo.entity.Booklist;
 import com.example.demo.repository.BooklistRepository;
 import com.example.demo.service.EmailService;
 
+import com.example.demo.service.OCRService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/booklists")
@@ -20,6 +26,9 @@ public class BooklistController {
 
     @Autowired
     private EmailService emailService;
+
+    @Autowired
+    private OCRService ocrService;
 
     @GetMapping("/my/{email}")
     public List<Booklist> getMyBooklists(@PathVariable String email) {
@@ -76,9 +85,32 @@ public class BooklistController {
 
         return booklist;
     }
-
     @GetMapping("/admin/all")
     public List<Booklist> getAllBooklists() {
         return booklistRepository.findAll();
     }
+
+
+    @PostMapping("/ocr-upload")
+    public ResponseEntity<Booklist> handleOcrUpload(
+            @RequestParam("image") MultipartFile file,
+            @RequestParam("email") String customerEmail,
+            @RequestParam("name") String name
+    ) {
+        String extractedText = ocrService.extractText(file);
+        List<BookItem> parsedItems = ocrService.parseBookItems(extractedText);
+
+        Booklist booklist = new Booklist();
+        booklist.setName(name);
+        booklist.setCustomerEmail(customerEmail);
+        booklist.setBooks(parsedItems);
+        booklist.setStatus(Booklist.BooklistStatus.PENDING);
+        booklist.setSubmittedDate(LocalDateTime.now());
+
+        Booklist saved = booklistRepository.save(booklist);
+
+        return ResponseEntity.ok(saved);
+    }
+
+
 }

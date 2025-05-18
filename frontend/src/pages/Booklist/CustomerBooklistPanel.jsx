@@ -34,8 +34,13 @@ const CustomerBooklistPanel = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [openEditDialog, setOpenEditDialog] = useState(false);
   const [currentBooklist, setCurrentBooklist] = useState(null);
-  const [newBooklist, setNewBooklist] = useState({ name: '', books: [''] });
+  const [newBooklist, setNewBooklist] = useState({ name: '', books: [{ title: '', quantity: 1 }] });
   const [customerEmail, setCustomerEmail] = useState('');
+  const [methodDialogOpen, setMethodDialogOpen] = useState(false);
+  const [ocrDialogOpen, setOcrDialogOpen] = useState(false);
+  const [ocrBooklistName, setOcrBooklistName] = useState('');
+  const [ocrImage, setOcrImage] = useState(null);
+
 
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
@@ -84,6 +89,37 @@ const CustomerBooklistPanel = () => {
       toast.error('Error adding booklist');
     }
   };
+
+  const handleOcrUpload = async () => {
+    if (!ocrImage || !ocrBooklistName) return;
+
+    const token = localStorage.getItem('accessToken');
+    const email = JSON.parse(atob(token.split('.')[1])).sub;
+
+    const formData = new FormData();
+    formData.append('image', ocrImage);
+    formData.append('email', email);
+    formData.append('name', ocrBooklistName);
+
+    try {
+      const response = await fetch('http://localhost:8080/api/booklists/ocr-upload', {
+        method: 'POST',
+        body: formData,
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) throw new Error('Upload failed');
+
+      const result = await response.json();
+      console.log('OCR Booklist Added:', result);
+      setOcrDialogOpen(false);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
 
   const handleUpdateBooklist = async () => {
     try {
@@ -135,14 +171,18 @@ const CustomerBooklistPanel = () => {
   };
 
   const handleAddBookField = () => {
-    setNewBooklist({ ...newBooklist, books: [...newBooklist.books, ''] });
+    setNewBooklist({ ...newBooklist, books: [...newBooklist.books, { title: '', quantity: 1 }] });
   };
 
-  const handleBookChange = (index, value) => {
+  const handleBookChange = (index, field, value) => {
     const updatedBooks = [...newBooklist.books];
-    updatedBooks[index] = value;
+    updatedBooks[index] = {
+      ...updatedBooks[index],
+      [field]: field === 'quantity' ? parseInt(value) || 1 : value,
+    };
     setNewBooklist({ ...newBooklist, books: updatedBooks });
   };
+
 
   const handleRemoveBookField = (index) => {
     const updatedBooks = newBooklist.books.filter((_, i) => i !== index);
@@ -156,17 +196,20 @@ const CustomerBooklistPanel = () => {
           <Typography variant="h4" component="h1" sx={{ color: '#6D4C41', fontWeight: 'bold' }}>
             My Booklists
           </Typography>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => setOpenDialog(true)}
-            sx={{
-              bgcolor: '#8D6E63',
-              '&:hover': { bgcolor: '#5D4037' },
-              borderRadius: 2,
-              px: 3,
-            }}
-          >
+          {/*<Button*/}
+          {/*  variant="contained"*/}
+          {/*  startIcon={<AddIcon />}*/}
+          {/*  onClick={() => setOpenDialog(true)}*/}
+          {/*  sx={{*/}
+          {/*    bgcolor: '#8D6E63',*/}
+          {/*    '&:hover': { bgcolor: '#5D4037' },*/}
+          {/*    borderRadius: 2,*/}
+          {/*    px: 3,*/}
+          {/*  }}*/}
+          {/*>*/}
+          {/*  Add New Booklist*/}
+          {/*</Button>*/}
+          <Button onClick={() => setMethodDialogOpen(true)} variant="contained" sx={{ bgcolor: '#8D6E63' }}>
             Add New Booklist
           </Button>
         </Box>
@@ -174,7 +217,7 @@ const CustomerBooklistPanel = () => {
         <Grid container spacing={3}>
           {booklists.map((booklist) => (
             <Grid item xs={12} md={6} key={booklist.id}>
-              <Card elevation={2} sx={{ height: '100%', borderRadius: 2, border: '1px solid #D7CCC8' }}>
+              <Card elevation={2} sx={{minHeight:400,maxHeight:400 ,borderRadius: 2, border: '1px solid #D7CCC8',maxWidth:350,minWidth:350 }}>
                 <CardContent>
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                     <Typography variant="h6" component="h2" gutterBottom sx={{ color: '#5D4037' }}>
@@ -208,21 +251,22 @@ const CustomerBooklistPanel = () => {
                     sx={{ mb: 2, bgcolor: booklist.status === 'PENDING' ? '#F5DEB3' : '#D7CCC8' }}
                   />
 
-                  <List dense>
+                  <List dense sx={{maxHeight:200, overflowY:'auto',flexGrow: 1}}>
                     {booklist.books.map((book, index) => (
-                      <ListItem key={index} sx={{ py: 0.5 }}>
-                        <ListItemText
-                          primary={book}
-                          sx={{
-                            '& .MuiListItemText-primary': {
-                              fontSize: '0.9rem',
-                              color: '#5D4037',
-                            },
-                          }}
-                        />
-                      </ListItem>
+                        <ListItem key={index} sx={{ py: 0.5 }}>
+                          <ListItemText
+                              primary={`${book.title} (x${book.quantity})`}
+                              sx={{
+                                '& .MuiListItemText-primary': {
+                                  fontSize: '0.9rem',
+                                  color: '#5D4037',
+                                },
+                              }}
+                          />
+                        </ListItem>
                     ))}
                   </List>
+
 
                   <Divider sx={{ my: 2, borderColor: '#D7CCC8' }} />
 
@@ -272,29 +316,38 @@ const CustomerBooklistPanel = () => {
             }}
           />
           {newBooklist.books.map((book, index) => (
-            <Box key={index} sx={{ display: 'flex', gap: 1, mt: 2 }}>
-              <TextField
-                fullWidth
-                label={`Book ${index + 1}`}
-                value={book}
-                onChange={(e) => handleBookChange(index, e.target.value)}
-                variant="outlined"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': { borderColor: '#8D6E63' },
-                    '&:hover fieldset': { borderColor: '#5D4037' },
-                    '&.Mui-focused fieldset': { borderColor: '#5D4037' },
-                  },
-                  '& .MuiInputLabel-root': { color: '#6D4C41' },
-                }}
-              />
-              {index > 0 && (
-                <IconButton onClick={() => handleRemoveBookField(index)} sx={{ color: '#5D4037' }}>
-                  <DeleteIcon />
-                </IconButton>
-              )}
-            </Box>
+              <Box key={index} sx={{ display: 'flex', gap: 1, mt: 2 }}>
+                <TextField
+                    fullWidth
+                    label={`Book ${index + 1} Title`}
+                    value={book.title}
+                    onChange={(e) => handleBookChange(index, 'title', e.target.value)}
+                    variant="outlined"
+                    sx={{
+                      '& .MuiOutlinedInput-root': {
+                        '& fieldset': { borderColor: '#8D6E63' },
+                        '&:hover fieldset': { borderColor: '#5D4037' },
+                        '&.Mui-focused fieldset': { borderColor: '#5D4037' },
+                      },
+                      '& .MuiInputLabel-root': { color: '#6D4C41' },
+                    }}
+                />
+                <TextField
+                    label="Qty"
+                    type="number"
+                    value={book.quantity}
+                    onChange={(e) => handleBookChange(index, 'quantity', e.target.value)}
+                    sx={{ width: 100 }}
+                    inputProps={{ min: 1 }}
+                />
+                {index > 0 && (
+                    <IconButton onClick={() => handleRemoveBookField(index)} sx={{ color: '#5D4037' }}>
+                      <DeleteIcon />
+                    </IconButton>
+                )}
+              </Box>
           ))}
+
           <Button
             startIcon={<AddIcon />}
             onClick={handleAddBookField}
@@ -314,6 +367,121 @@ const CustomerBooklistPanel = () => {
           </Button>
         </DialogActions>
       </Dialog>
+      <Dialog open={methodDialogOpen} onClose={() => setMethodDialogOpen(false)} maxWidth="xs" fullWidth>
+        <DialogTitle sx={{ bgcolor: '#8D6E63', color: 'white' }}>Select Method</DialogTitle>
+        <DialogContent sx={{ pt: 3 }}>
+          <Button
+              fullWidth
+              variant="outlined"
+              sx={{ mb: 2, color: '#6D4C41', borderColor: '#8D6E63' , mt:2}}
+              onClick={() => {
+                setMethodDialogOpen(false);
+                setOpenDialog(true); // open default booklist dialog
+              }}
+          >
+            Enter Manually
+          </Button>
+          <Button
+              fullWidth
+              variant="outlined"
+              sx={{ color: '#6D4C41', borderColor: '#8D6E63' }}
+              onClick={() => {
+                setMethodDialogOpen(false);
+                setOcrDialogOpen(true); // open OCR upload dialog
+              }}
+          >
+            Upload Image (OCR)
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={ocrDialogOpen} onClose={() => setOcrDialogOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle sx={{ bgcolor: '#8D6E63', color: 'white', fontWeight: 'bold' }}>
+          Upload Booklist Image
+        </DialogTitle>
+        <DialogContent sx={{ pt: 3, pb: 2 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 ,pt: 2}}>
+            <TextField
+                fullWidth
+                label="Booklist Name"
+                value={ocrBooklistName}
+                onChange={(e) => setOcrBooklistName(e.target.value)}
+                variant="outlined"
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    '& fieldset': { borderColor: '#8D6E63' },
+                    '&:hover fieldset': { borderColor: '#5D4037' },
+                    '&.Mui-focused fieldset': { borderColor: '#5D4037' },
+                  },
+                  '& .MuiInputLabel-root': { color: '#6D4C41' },
+                  '& .MuiInputLabel-root.Mui-focused': { color: '#5D4037' },
+                }}
+            />
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+              <Button
+                  variant="outlined"
+                  component="label"
+                  sx={{
+                    borderColor: '#8D6E63',
+                    color: '#6D4C41',
+                    textTransform: 'none',
+                    borderRadius: 2,
+                    '&:hover': {
+                      borderColor: '#5D4037',
+                      bgcolor: '#F5F5F5',
+                    },
+                  }}
+              >
+                Choose Image
+                <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={(e) => setOcrImage(e.target.files[0])}
+                />
+              </Button>
+              <Typography
+                  variant="body2"
+                  sx={{
+                    color: ocrImage ? '#5D4037' : '#8D6E63',
+                    fontStyle: ocrImage ? 'normal' : 'italic',
+                  }}
+              >
+                {ocrImage ? `Selected: ${ocrImage.name}` : 'No file selected'}
+              </Typography>
+            </Box>
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ p: 2, bgcolor: '#F5F5F5' }}>
+          <Button
+              onClick={() => setOcrDialogOpen(false)}
+              sx={{
+                color: '#6D4C41',
+                textTransform: 'none',
+                '&:hover': { bgcolor: '#EDE7E4' },
+              }}
+          >
+            Cancel
+          </Button>
+          <Button
+              onClick={handleOcrUpload}
+              variant="contained"
+              disabled={!ocrImage || !ocrBooklistName}
+              sx={{
+                bgcolor: '#8D6E63',
+                textTransform: 'none',
+                '&:hover': { bgcolor: '#5D4037' },
+                '&.Mui-disabled': { bgcolor: '#D7CCC8', color: '#FFFFFF' },
+                borderRadius: 2,
+              }}
+              Stuart
+              endIcon={<SendIcon />}
+          >
+            Upload & Extract
+          </Button>
+        </DialogActions>
+      </Dialog>
+
 
       {/* Edit Booklist Dialog */}
       <Dialog open={openEditDialog} onClose={() => setOpenEditDialog(false)} maxWidth="sm" fullWidth>
@@ -336,39 +504,46 @@ const CustomerBooklistPanel = () => {
             }}
           />
           {currentBooklist?.books.map((book, index) => (
-            <Box key={index} sx={{ display: 'flex', gap: 1, mt: 2 }}>
-              <TextField
-                fullWidth
-                label={`Book ${index + 1}`}
-                value={book}
-                onChange={(e) => {
-                  const updatedBooks = [...currentBooklist.books];
-                  updatedBooks[index] = e.target.value;
-                  setCurrentBooklist({ ...currentBooklist, books: updatedBooks });
-                }}
-                variant="outlined"
-                sx={{
-                  '& .MuiOutlinedInput-root': {
-                    '& fieldset': { borderColor: '#8D6E63' },
-                    '&:hover fieldset': { borderColor: '#5D4037' },
-                    '&.Mui-focused fieldset': { borderColor: '#5D4037' },
-                  },
-                  '& .MuiInputLabel-root': { color: '#6D4C41' },
-                }}
-              />
-              {index > 0 && (
-                <IconButton
-                  onClick={() => {
-                    const updatedBooks = currentBooklist.books.filter((_, i) => i !== index);
-                    setCurrentBooklist({ ...currentBooklist, books: updatedBooks });
-                  }}
-                  sx={{ color: '#5D4037' }}
-                >
-                  <DeleteIcon />
-                </IconButton>
-              )}
-            </Box>
+              <Box key={index} sx={{ display: 'flex', gap: 1, mt: 2 }}>
+                <TextField
+                    fullWidth
+                    label={`Book ${index + 1} Title`}
+                    value={book.title}
+                    onChange={(e) => {
+                      const updatedBooks = [...currentBooklist.books];
+                      updatedBooks[index] = { ...updatedBooks[index], title: e.target.value };
+                      setCurrentBooklist({ ...currentBooklist, books: updatedBooks });
+                    }}
+                    variant="outlined"
+                />
+                <TextField
+                    label="Qty"
+                    type="number"
+                    value={book.quantity}
+                    onChange={(e) => {
+                      const updatedBooks = [...currentBooklist.books];
+                      updatedBooks[index] = {
+                        ...updatedBooks[index],
+                        quantity: parseInt(e.target.value) || 1,
+                      };
+                      setCurrentBooklist({ ...currentBooklist, books: updatedBooks });
+                    }}
+                    sx={{ width: 100 }}
+                />
+                {index > 0 && (
+                    <IconButton
+                        onClick={() => {
+                          const updatedBooks = currentBooklist.books.filter((_, i) => i !== index);
+                          setCurrentBooklist({ ...currentBooklist, books: updatedBooks });
+                        }}
+                        sx={{ color: '#5D4037' }}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                )}
+              </Box>
           ))}
+
           <Button
             startIcon={<AddIcon />}
             onClick={() => {
