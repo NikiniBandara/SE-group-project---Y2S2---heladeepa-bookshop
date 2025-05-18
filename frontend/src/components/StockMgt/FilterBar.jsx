@@ -13,14 +13,14 @@ const FilterBar = ({ filters, setFilters }) => {
     };
 
     return (
-        <div className="flex flex-wrap gap-4 items-center mb-4 bg-white p-4 rounded shadow">
+        <div className="flex flex-wrap gap-4 items-center mb-6 bg-[#EAE1BD] p-6 rounded-2xl shadow-lg max-w-full mx-auto">
             <input
                 type="text"
                 name="name"
                 placeholder="Filter by name"
                 value={filters.name}
                 onChange={handleChange}
-                className="border p-2 rounded w-48"
+                className="bg-[#DFCB9B]/30 border border-[#D4B57D]/50 text-[#7A5C3E] p-3 rounded-lg w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-[#C7995C] transition-all duration-200 text-sm md:text-base placeholder-[#7A5C3E]/60"
             />
             <input
                 type="text"
@@ -28,7 +28,7 @@ const FilterBar = ({ filters, setFilters }) => {
                 placeholder="Filter by category ID"
                 value={filters.categoryId}
                 onChange={handleChange}
-                className="border p-2 rounded w-48"
+                className="bg-[#DFCB9B]/30 border border-[#D4B57D]/50 text-[#7A5C3E] p-3 rounded-lg w-full sm:w-48 focus:outline-none focus:ring-2 focus:ring-[#C7995C] transition-all duration-200 text-sm md:text-base placeholder-[#7A5C3E]/60"
             />
             <input
                 type="number"
@@ -36,11 +36,11 @@ const FilterBar = ({ filters, setFilters }) => {
                 placeholder="Max Stock"
                 value={filters.maxStock}
                 onChange={handleChange}
-                className="border p-2 rounded w-36"
+                className="bg-[#DFCB9B]/30 border border-[#D4B57D]/50 text-[#7A5C3E] p-3 rounded-lg w-full sm:w-36 focus:outline-none focus:ring-2 focus:ring-[#C7995C] transition-all duration-200 text-sm md:text-base placeholder-[#7A5C3E]/60"
             />
             <button
                 onClick={handleClear}
-                className="bg-gray-200 hover:bg-gray-300 px-4 py-2 rounded"
+                className="bg-[#B97B41] text-[#EAE1BD] px-6 py-3 rounded-lg hover:bg-[#C7995C] transition-colors duration-200 text-sm md:text-base"
             >
                 Clear Filters
             </button>
