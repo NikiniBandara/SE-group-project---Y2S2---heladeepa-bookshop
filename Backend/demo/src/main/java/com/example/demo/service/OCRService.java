@@ -8,7 +8,13 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -16,11 +22,29 @@ import java.util.regex.Pattern;
 
 @Service
 public class OCRService {
+
+    private String extractTessdataToTemp() throws IOException {
+        Path tempDir = Files.createTempDirectory("tessdata");
+
+        for (String lang : new String[]{"eng", "sin"}) {
+            String resourceName = "/tessdata/" + lang + ".traineddata";
+            try (InputStream in = getClass().getResourceAsStream(resourceName)) {
+                if (in == null) throw new FileNotFoundException(resourceName);
+                Files.copy(in, tempDir.resolve(lang + ".traineddata"), StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
+
+        return tempDir.toAbsolutePath().toString();
+    }
+
+
     public String extractText(MultipartFile image) {
         ITesseract tesseract = new Tesseract();
-        tesseract.setDatapath("C:\\Users\\sithi\\Desktop\\SE_Proj\\tessdata");
-        tesseract.setLanguage("eng+sin");
         try {
+//            String tessDataPath = Paths.get(System.getProperty("user.dir"), "/tessdata").normalize().toAbsolutePath().toString();
+            String tessDataPath = extractTessdataToTemp();
+            tesseract.setDatapath(tessDataPath);
+            tesseract.setLanguage("eng+sin");
             File tempFile = File.createTempFile("ocr-upload-",image.getOriginalFilename());
             image.transferTo(tempFile);
             String text = tesseract.doOCR(tempFile);
