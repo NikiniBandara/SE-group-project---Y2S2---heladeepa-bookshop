@@ -3,12 +3,14 @@ package com.example.demo.dto;
 public class ProductUpdateDTO {
     private String name;
     private String description;
-    private String imageUrl;
     private Double price;
     private Integer stock;
     private String author;      // Added field for author
     private String publisher;
     private Long categoryId; // Added field for category ID
+
+    public ProductUpdateDTO() {
+    }
 
     public Long getCategoryId() {
         return categoryId;
@@ -32,14 +34,6 @@ public class ProductUpdateDTO {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public String getImageUrl() {
-        return imageUrl;
-    }
-
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
     }
 
     public Double getPrice() {

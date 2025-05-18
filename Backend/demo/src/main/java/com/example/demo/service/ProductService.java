@@ -34,6 +34,7 @@ public class ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final CloudinaryService cloudinaryService;
 
     private Category getCategoryByNameOrThrow(String categoryName) {
         return categoryRepository.findByName(categoryName)
@@ -57,9 +58,10 @@ public class ProductService {
 
 
     @Autowired
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository, CloudinaryService cloudinaryService) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.cloudinaryService = cloudinaryService;
     }
 
     public Page<Product> getAllProducts(Pageable pageable) {
@@ -412,7 +414,7 @@ public class ProductService {
     }
 
     //methods for stock management
-    public Product updateProduct(Long id, ProductUpdateDTO dto) {
+    public Product updateProduct(Long id, ProductUpdateDTO dto,MultipartFile imageFile) throws IOException {
         Product existing = productRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
@@ -429,7 +431,10 @@ public class ProductService {
         }
         if (dto.getAuthor() != null) existing.setAuthor(dto.getAuthor());
         if (dto.getPublisher() != null) existing.setPublisher(dto.getPublisher());
-        if (dto.getImageUrl() != null) existing.setImageUrl(dto.getImageUrl());
+        if (imageFile != null && !imageFile.isEmpty()) {
+            String imageUrl = cloudinaryService.uploadImage(imageFile);
+            existing.setImageUrl(imageUrl);
+        }
 
 
         return productRepository.save(existing);
@@ -456,15 +461,19 @@ public class ProductService {
         return productRepository.findByStockLessThanEqual(maxStock, pageable);
     }
 
-    public Product addProduct(ProductUpdateDTO dto) {
+    public Product addProduct(ProductUpdateDTO dto, MultipartFile imageFile ) throws IOException {
+
+        String imageUrl = cloudinaryService.uploadImage(imageFile);
+
         Product product = new Product();
         product.setName(dto.getName());
         product.setDescription(dto.getDescription());
-        product.setImageUrl(dto.getImageUrl());
+
         product.setPrice(dto.getPrice());
         product.setStock(dto.getStock());
         product.setAuthor(dto.getAuthor());
         product.setPublisher(dto.getPublisher());
+        product.setImageUrl(imageUrl);
 
         // Assuming you have a CategoryService or repo
         Category category = categoryRepository.findById(dto.getCategoryId())
