@@ -46,6 +46,19 @@ public class EmailService {
         mailSender.send(msg);
     }
 
+    public void sendHtmlEmail(String toEmail, String subject, String htmlContent) {
+        MimeMessage message = mailSender.createMimeMessage();
+        try {
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+            helper.setTo(toEmail);
+            helper.setSubject(subject);
+            helper.setText(htmlContent, true); // Enable HTML
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
     public void sendOrderConfirmationEmail(Order order) {
         double shippingCost = 50.00; // example shipping cost
 
