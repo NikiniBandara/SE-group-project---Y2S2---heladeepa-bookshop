@@ -3,6 +3,8 @@ package com.example.demo.service;
 import com.example.demo.entity.Order;
 import com.example.demo.entity.OrderProduct;
 import com.example.demo.entity.PreOrder;
+
+import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
@@ -211,5 +213,44 @@ public class EmailService {
     }
 
     public void sendPreOrderAvailableEmail(String email, PreOrder preOrder) {
+    }
+
+    public void sendBackInStockEmail(String toEmail, String productName) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(message, true);
+
+            helper.setTo(toEmail);
+            helper.setSubject("📦 " + productName + " is Back in Stock!");
+
+            String htmlContent = buildHtmlContent(productName);
+            helper.setText(htmlContent, true); // true = HTML
+
+            mailSender.send(message);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send email", e);
+        }
+    }
+
+    private String buildHtmlContent(String productName) {
+        // Escape the productName to prevent HTML injection
+
+        return """
+    <html>
+        <body style="font-family: Arial, sans-serif; background-color: #f9f9f9; padding: 20px;">
+            <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <h2 style="color: #333333;">Good news! 🎉</h2>
+                <p style="font-size: 16px; color: #555555;">
+                    The product you added to your wishlist, <strong>%s</strong>, is now <span style="color: #28a745;">back in stock</span>!
+                </p>
+                <p style="font-size: 16px; color: #555555;">Don't miss your chance to get it before it's gone again.</p>
+                <a href="https://your-bookshop.com/wishlist" style="display: inline-block; margin-top: 20px; padding: 12px 20px; background-color: #007bff; color: white; text-decoration: none; border-radius: 5px;">
+                    Go to Wishlist
+                </a>
+                <p style="margin-top: 30px; font-size: 12px; color: #999999;">You're receiving this email because you subscribed to product updates.</p>
+            </div>
+        </body>
+    </html>
+    """.formatted(productName);
     }
 }

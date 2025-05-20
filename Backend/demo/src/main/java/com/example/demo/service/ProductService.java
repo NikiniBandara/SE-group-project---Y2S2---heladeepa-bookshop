@@ -3,10 +3,13 @@ package com.example.demo.service;
 import com.example.demo.dto.ProductFilterRequest;
 import com.example.demo.entity.Category;
 import com.example.demo.entity.Product;
+import com.example.demo.entity.Wishlist;
 import com.example.demo.repository.CategoryRepository;
 import com.example.demo.repository.ProductRepository;
+import com.example.demo.repository.WishlistRepository;
 import com.example.demo.dto.FileValidationResult;
 import com.example.demo.dto.RowError;
+import com.example.demo.entity.User;
 
 import com.fasterxml.jackson.annotation.OptBoolean;
 import jakarta.transaction.Transactional;
@@ -35,6 +38,9 @@ public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final CloudinaryService cloudinaryService;
+    private final WishlistRepository wishlistRepository;
+    private final EmailService emailService;
+
 
     private Category getCategoryByNameOrThrow(String categoryName) {
         return categoryRepository.findByName(categoryName)
@@ -58,10 +64,12 @@ public class ProductService {
 
 
     @Autowired
-    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository, CloudinaryService cloudinaryService) {
+    public ProductService(ProductRepository productRepository, CategoryRepository categoryRepository, CloudinaryService cloudinaryService , WishlistRepository wishlistRepository , EmailService emailService) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.cloudinaryService = cloudinaryService;
+        this.wishlistRepository = wishlistRepository;
+        this.emailService = emailService;
     }
 
     public Page<Product> getAllProducts(Pageable pageable) {
@@ -414,15 +422,23 @@ public class ProductService {
     }
 
     //methods for stock management
+    @Transactional
     public Product updateProduct(Long id, ProductUpdateDTO dto,MultipartFile imageFile) throws IOException {
         Product existing = productRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Product not found"));
 
-
+        boolean wasOutOfStock = existing.getStock() <= 0;
 
         if (dto.getName() != null) existing.setName(dto.getName());
         if (dto.getDescription() != null) existing.setDescription(dto.getDescription());
         if (dto.getPrice() != null) existing.setPrice(dto.getPrice());
+        
+        if(wasOutOfStock && dto.getStock() != null && dto.getStock() > 0){
+            //call the notifying wishlist service
+            notifyWishlistUsersIfSubscribed(existing);
+        }
+        
+        
         if (dto.getStock() != null) existing.setStock(dto.getStock());
         if (dto.getCategoryId() != null) {
             Category category = categoryRepository.findById(dto.getCategoryId())
@@ -496,6 +512,16 @@ public class ProductService {
         }
 
         productRepository.saveAll(products);
+    }
+
+    private void notifyWishlistUsersIfSubscribed(Product product) {
+        List<Wishlist> wishlistItems = wishlistRepository.findByProduct(product);
+        for (Wishlist item : wishlistItems) {
+            User user = item.getUser();
+            if (user.isSubscribedToEmails()) {
+                emailService.sendBackInStockEmail(user.getEmail(), product.getName());
+            }
+        }
     }
 
 
