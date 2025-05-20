@@ -7,12 +7,15 @@ import { useNavigate } from "react-router-dom";
 const Wishlist = () => {
     const [wishlistItems, setWishlistItems] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [isToggling, setIsToggling] = useState(false);
     const navigate = useNavigate();
     const token = localStorage.getItem("accessToken");
     const userEmail = jwtDecode(token).sub;
+    const [isSubscribed, setIsSubscribed] = useState(false);
 
     useEffect(() => {
         fetchWishlist();
+        fetchSubscriptionStatus();
     }, []);
 
     const fetchWishlist = async () => {
@@ -31,6 +34,34 @@ const Wishlist = () => {
         }
     };
 
+    const fetchSubscriptionStatus = async () => {
+        try {
+            const response = await axios.get(`http://localhost:8080/api/wishlist/subscription-status`, {
+                params: { email: userEmail },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            setIsSubscribed(response.data); // true or false
+        } catch (error) {
+            console.error("Error fetching subscription status", error);
+        }
+    };
+
+    const toggleSubscription = async () => {
+        try {
+            setIsToggling(true);
+            const response = await axios.post(`http://localhost:8080/api/wishlist/toggle-subscription`, null, {
+                params: { email: userEmail },
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            setIsSubscribed(prev => !prev);
+            alert(response.data);
+        } catch (error) {
+            console.error("Error toggling subscription", error);
+        } finally {
+            setIsToggling(false);
+        }
+    };
+
     const removeFromWishlist = async (productId) => {
         try {
             await axios.delete(`http://localhost:8080/api/wishlist/remove`, {
@@ -39,7 +70,6 @@ const Wishlist = () => {
                 },
                 params: { email: userEmail, productId }
             });
-            // Update the wishlist after removing the item
             fetchWishlist();
         } catch (error) {
             console.error("Error removing from wishlist", error);
@@ -53,7 +83,6 @@ const Wishlist = () => {
                     Authorization: `Bearer ${token}`,
                 },
             });
-            // Update the wishlist after clearing
             fetchWishlist();
         } catch (error) {
             console.error("Error clearing wishlist", error);
@@ -78,15 +107,55 @@ const Wishlist = () => {
         <div className="p-6 bg-gray-100 min-h-screen">
             <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-bold text-[#5D4037]">My Wishlist</h2>
-                {wishlistItems.length > 0 && (
+                <div className="flex items-center space-x-4">
+                    {wishlistItems.length > 0 && (
+                        <button
+                            onClick={clearWishlist}
+                            className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition flex items-center text-sm md:text-base"
+                        >
+                            <Trash2 size={18} className="mr-2" />
+                            Clear All
+                        </button>
+                    )}
                     <button
-                        onClick={clearWishlist}
-                        className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition flex items-center"
+                        onClick={toggleSubscription}
+                        disabled={isToggling}
+                        className={`
+                            flex items-center justify-center
+                            px-4 py-2 md:px-6 md:py-3
+                            rounded-lg font-semibold text-sm md:text-base
+                            transition-all duration-300 ease-in-out
+                            shadow-md hover:shadow-lg
+                            ${isToggling
+                            ? "bg-gray-400 text-gray-600 cursor-not-allowed"
+                            : isSubscribed
+                                ? "bg-gray-200 text-gray-800 hover:bg-gray-300"
+                                : "bg-[#8D6E63] text-white hover:bg-[#5D4037]"
+                        }`}
                     >
-                        <Trash2 size={18} className="mr-2" />
-                        Clear All
+                        {isToggling ? (
+                            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current mr-2"></div>
+                        ) : (
+                            <svg
+                                className="w-5 h-5 mr-2"
+                                fill="none"
+                                stroke="currentColor"
+                                viewBox="0 0 24 24"
+                                xmlns="http://www.w3.org/2000/svg"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d={isSubscribed
+                                        ? "M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                                        : "M12 8v4l4 2m-2-6a6 6 0 11-12 0 6 6 0 0112 0z"}
+                                />
+                            </svg>
+                        )}
+                        {isToggling ? "Processing..." : isSubscribed ? "Unsubscribe from Notifications" : "Subscribe to Notifications"}
                     </button>
-                )}
+                </div>
             </div>
 
             {loading ? (
