@@ -1,16 +1,20 @@
 package com.example.demo.controller;
 
 import com.example.demo.entity.BookItem;
-import  com.example.demo.entity.Booklist;
+import com.example.demo.entity.Booklist;
+import com.example.demo.entity.User;
 import com.example.demo.repository.BooklistRepository;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.service.EmailService;
 
+import com.example.demo.service.CloudinaryService;
 import com.example.demo.service.OCRService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
@@ -30,6 +34,13 @@ public class BooklistController {
     @Autowired
     private OCRService ocrService;
 
+    @Autowired
+    private CloudinaryService cloudinaryService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+
     @GetMapping("/my/{email}")
     public List<Booklist> getMyBooklists(@PathVariable String email) {
         return booklistRepository.findByCustomerEmail(email);
@@ -37,9 +48,28 @@ public class BooklistController {
 
     @PostMapping("/add")
     public Booklist addBooklist(@RequestBody Booklist booklist) {
+        User user = userRepository.findByEmail(booklist.getCustomerEmail())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        booklist.setUser(user);
         booklist.setStatus(Booklist.BooklistStatus.PENDING);
         booklist.setSubmittedDate(LocalDateTime.now());
         return booklistRepository.save(booklist);
+    }
+
+    @PostMapping("/upload-image/{id}")
+    public ResponseEntity<?> uploadImage(@PathVariable Long id, @RequestParam("image") MultipartFile image) {
+        try {
+            Booklist booklist = booklistRepository.findById(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Booklist not found"));
+
+            String imageUrl = cloudinaryService.uploadImage(image);
+            booklist.setImageUrl(imageUrl);
+            booklistRepository.save(booklist);
+
+            return ResponseEntity.ok().body(imageUrl);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body("Error uploading image: " + e.getMessage());
+        }
     }
 
     @PutMapping("/update/{id}")
@@ -96,7 +126,14 @@ public class BooklistController {
             @RequestParam("image") MultipartFile file,
             @RequestParam("email") String customerEmail,
             @RequestParam("name") String name
-    ) {
+    ) throws IOException {
+        User user = userRepository.findByEmail(customerEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String imageUrl = cloudinaryService.uploadImage(file);
+        System.out.println("Image uploaded to Cloudinary: " + imageUrl);
+
+
         String extractedText = ocrService.extractText(file);
         List<BookItem> parsedItems = ocrService.parseBookItems(extractedText);
 
@@ -106,6 +143,8 @@ public class BooklistController {
         booklist.setBooks(parsedItems);
         booklist.setStatus(Booklist.BooklistStatus.PENDING);
         booklist.setSubmittedDate(LocalDateTime.now());
+        booklist.setUser(user);
+        booklist.setImageUrl(imageUrl);
 
         Booklist saved = booklistRepository.save(booklist);
 

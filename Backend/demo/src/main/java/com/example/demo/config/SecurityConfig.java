@@ -50,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/search/**").permitAll() // Allow access to search endpoints
                         .requestMatchers("/api/wishlist/**").authenticated() // Ensure user is authenticated for wishlist operations
                         .requestMatchers("/api/admin/manual-sales/").hasAnyRole("STAFF", "ADMIN")
+                        .requestMatchers("/api/booklists/**").authenticated()
                         .anyRequest().authenticated()
                 ).addFilterBefore(jwtAuthenticationFilter , UsernamePasswordAuthenticationFilter.class);
 
