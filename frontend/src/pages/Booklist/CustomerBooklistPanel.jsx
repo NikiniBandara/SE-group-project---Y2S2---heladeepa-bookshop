@@ -27,6 +27,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
 import AddIcon from '@mui/icons-material/Add';
 import SendIcon from '@mui/icons-material/Send';
+import ImageIcon from '@mui/icons-material/Image';
 import { toast } from 'react-toastify';
 
 const CustomerBooklistPanel = () => {
@@ -41,12 +42,19 @@ const CustomerBooklistPanel = () => {
   const [ocrBooklistName, setOcrBooklistName] = useState('');
   const [ocrImage, setOcrImage] = useState(null);
 
+  const [imagePreviewUrl, setImagePreviewUrl] = useState(null);
+  const [imagePreviewOpen, setImagePreviewOpen] = useState(false);
+  const [selectedBooklist, setSelectedBooklist] = useState(null);
+
+  const [isUploading, setIsUploading] = useState(false);
+
+
 
   useEffect(() => {
     const token = localStorage.getItem('accessToken');
     if (token) {
       try {
-        const decoded = jwtDecode(token);
+        const decoded = JSON.parse(atob(token.split('.')[1]));
         setCustomerEmail(decoded.sub);
         fetchBooklists(decoded.sub);
       } catch (error) {
@@ -91,10 +99,22 @@ const CustomerBooklistPanel = () => {
   };
 
   const handleOcrUpload = async () => {
-    if (!ocrImage || !ocrBooklistName) return;
+    if (!ocrImage || !ocrBooklistName) {
+      toast.error('Please provide both a name and an image');
+      return;
+    }
+
+    setIsUploading(true);
 
     const token = localStorage.getItem('accessToken');
-    const email = JSON.parse(atob(token.split('.')[1])).sub;
+    let email;
+    try {
+      email = jwtDecode(token).sub;
+    } catch (error) {
+      toast.error('Invalid token');
+      setIsUploading(false);
+      return;
+    }
 
     const formData = new FormData();
     formData.append('image', ocrImage);
@@ -102,21 +122,54 @@ const CustomerBooklistPanel = () => {
     formData.append('name', ocrBooklistName);
 
     try {
-      const response = await fetch('http://localhost:8080/api/booklists/ocr-upload', {
-        method: 'POST',
-        body: formData,
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const response = await axios.post(
+          'http://localhost:8080/api/booklists/ocr-upload',
+          formData,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'multipart/form-data', // Explicitly set for clarity
+            },
+          }
+      );
 
-      if (!response.ok) throw new Error('Upload failed');
-
-      const result = await response.json();
-      console.log('OCR Booklist Added:', result);
+      console.log('OCR Booklist Added:', response.data);
+      toast.success('Booklist created successfully from image');
       setOcrDialogOpen(false);
+      setOcrBooklistName('');
+      setOcrImage(null);
+      
+      await fetchBooklists(email);
     } catch (error) {
-      console.error(error);
+      console.error('Error uploading and processing image:', error);
+      toast.error(
+          error.response?.data?.message || 'Error uploading and processing image'
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleImageUpload = async (id, file) => {
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const response = await axios.post(
+          `http://localhost:8080/api/booklists/upload-image/${id}`,
+          formData,
+          {
+            headers: {
+              'Content-Type': 'multipart/form-data',
+              Authorization: `Bearer ${localStorage.getItem('accessToken')}`,
+            },
+          }
+      );
+
+      await fetchBooklists(customerEmail);
+      toast.success('Image uploaded successfully');
+    } catch (error) {
+      toast.error('Error uploading image');
     }
   };
 
@@ -226,6 +279,18 @@ const CustomerBooklistPanel = () => {
                     <Box>
                       <IconButton
                         onClick={() => {
+                          if (booklist.imageUrl) {
+                            setImagePreviewUrl(booklist.imageUrl);
+                            setImagePreviewOpen(true);
+                          }
+                        }}
+                        size="small"
+                        sx={{ color: booklist.imageUrl ? '#8D6E63' : '#D7CCC8', mr: 1 }}
+                      >
+                        <ImageIcon />
+                      </IconButton>
+                      <IconButton
+                          onClick={() => {
                           setCurrentBooklist(booklist);
                           setOpenEditDialog(true);
                         }}
@@ -466,7 +531,7 @@ const CustomerBooklistPanel = () => {
           <Button
               onClick={handleOcrUpload}
               variant="contained"
-              disabled={!ocrImage || !ocrBooklistName}
+              disabled={!ocrImage || !ocrBooklistName || isUploading}
               sx={{
                 bgcolor: '#8D6E63',
                 textTransform: 'none',
@@ -477,7 +542,8 @@ const CustomerBooklistPanel = () => {
               Stuart
               endIcon={<SendIcon />}
           >
-            Upload & Extract
+
+            {isUploading ? 'Processing...' : 'Upload & Extract'}
           </Button>
         </DialogActions>
       </Dialog>
@@ -487,6 +553,33 @@ const CustomerBooklistPanel = () => {
       <Dialog open={openEditDialog} onClose={() => setOpenEditDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle sx={{ bgcolor: '#8D6E63', color: 'white' }}>Edit Booklist</DialogTitle>
         <DialogContent sx={{ pt: 3 }}>
+          <Box sx={{ mb: 2 }}>
+            <input
+                accept="image/*"
+                style={{ display: 'none' }}
+                id="booklist-image-upload"
+                type="file"
+                onChange={(e) => {
+                  if (e.target.files?.[0]) {
+                    handleImageUpload(currentBooklist.id, e.target.files[0]);
+                  }
+                }}
+            />
+            <label htmlFor="booklist-image-upload">
+              <Button
+                  component="span"
+                  variant="outlined"
+                  startIcon={<ImageIcon />}
+                  sx={{
+                    color: '#8D6E63',
+                    borderColor: '#8D6E63',
+                    '&:hover': { borderColor: '#5D4037' },
+                  }}
+              >
+                Upload Image
+              </Button>
+            </label>
+          </Box>
           <TextField
             fullWidth
             label="Booklist Name"
@@ -565,6 +658,29 @@ const CustomerBooklistPanel = () => {
             sx={{ bgcolor: '#8D6E63', '&:hover': { bgcolor: '#5D4037' } }}
           >
             Update Booklist
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+          open={imagePreviewOpen}
+          onClose={() => setImagePreviewOpen(false)}
+          maxWidth="md"
+          fullWidth
+      >
+        <DialogTitle sx={{ bgcolor: '#8D6E63', color: 'white' }}>Booklist Image</DialogTitle>
+        <DialogContent>
+          <Box sx={{ width: '100%', mt: 2 }}>
+            <img
+                src={imagePreviewUrl}
+                alt="Booklist"
+                style={{ width: '100%', height: 'auto', maxHeight: '70vh', objectFit: 'contain' }}
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setImagePreviewOpen(false)} sx={{ color: '#6D4C41' }}>
+            Close
           </Button>
         </DialogActions>
       </Dialog>

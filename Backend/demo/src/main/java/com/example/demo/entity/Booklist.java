@@ -14,7 +14,7 @@ public class Booklist {
     private Long id;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     private String name;
@@ -47,12 +47,14 @@ public class Booklist {
     public Booklist() {
     }
 
-    public Booklist(String name, List<BookItem> books, BooklistStatus status, String customerEmail, LocalDateTime submittedDate) {
+    public Booklist(String name, List<BookItem> books, BooklistStatus status, String customerEmail, LocalDateTime submittedDate, String imageUrl, User user) {
         this.name = name;
         this.books = books;
         this.status = status;
         this.customerEmail = customerEmail;
         this.submittedDate = submittedDate;
+        this.imageUrl = imageUrl;
+        this.user = user;
     }
 
     // Getters and Setters
@@ -110,4 +112,11 @@ public class Booklist {
         this.imageUrl = imageUrl;
     }
 
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
 }
