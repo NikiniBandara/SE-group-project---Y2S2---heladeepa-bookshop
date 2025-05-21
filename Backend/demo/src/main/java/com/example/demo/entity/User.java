@@ -37,6 +37,8 @@ public class User implements UserDetails {
 
     private String phone;
 
+    private boolean subscribedToEmails;
+
     public String getAddress() {
         return address;
     }
@@ -125,4 +127,14 @@ public class User implements UserDetails {
     public String getUsername() {
         return email;
     }
+
+    public boolean isSubscribedToEmails() {
+        return subscribedToEmails;
+    }
+
+    public void setSubscribedToEmails(boolean subscribedToEmails) {
+        this.subscribedToEmails = subscribedToEmails;
+    }
+
+
 }

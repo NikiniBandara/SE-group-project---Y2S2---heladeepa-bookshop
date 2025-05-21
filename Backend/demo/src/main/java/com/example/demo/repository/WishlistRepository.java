@@ -11,4 +11,5 @@ import java.util.Optional;
 public interface WishlistRepository extends JpaRepository<Wishlist, Long> {
     List<Wishlist> findByUser(User user);
     Optional<Wishlist> findByUserAndProduct(User user, Product product);
+    List<Wishlist> findByProduct(Product product);
 }

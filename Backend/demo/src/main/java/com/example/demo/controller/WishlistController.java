@@ -5,6 +5,9 @@ import com.example.demo.service.WishlistService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.example.demo.entity.User;
+import com.example.demo.repository.UserRepository;
+
 
 import java.util.List;
 
@@ -13,6 +16,9 @@ import java.util.List;
 public class WishlistController {
     @Autowired
     private WishlistService wishlistService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @PostMapping("/add")
     public ResponseEntity<String> addWishlist(@RequestParam String email , @RequestParam Long productId) {
@@ -42,5 +48,23 @@ public class WishlistController {
     public ResponseEntity<String> clearWishlist(@PathVariable String email) {
         wishlistService.clearWishlist(email);
         return ResponseEntity.ok("Wishlist Cleared");
+    }
+
+    @PostMapping("/toggle-subscription")
+    public ResponseEntity<String> toggleSubscription(@RequestParam String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        user.setSubscribedToEmails(!user.isSubscribedToEmails());
+        userRepository.save(user);
+        return ResponseEntity.ok(user.isSubscribedToEmails()
+                ? "Subscribed to email notifications."
+                : "Unsubscribed from email notifications.");
+    }
+
+    @GetMapping("/subscription-status")
+    public ResponseEntity<Boolean> getSubscriptionStatus(@RequestParam String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return ResponseEntity.ok(user.isSubscribedToEmails());
     }
 }
