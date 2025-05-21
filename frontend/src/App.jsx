@@ -6,6 +6,8 @@ import ResetPassword from "./pages/ForgetPassowrd/ResetPassword.jsx";
 import Success from "./pages/ForgetPassowrd/Success.jsx";
 import ForgetPasswordFlow from "./pages/ForgetPassowrd/ForgetPasswordFlow.jsx";
 import AppRoutes from "./routes/AppRoutes.jsx";
+import OrderHistory from './pages/Customer/OrderHistory';
+
 
 // Import Toastify package
 import { ToastContainer } from 'react-toastify';

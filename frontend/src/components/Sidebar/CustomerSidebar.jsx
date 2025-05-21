@@ -8,6 +8,7 @@ import {
     LogOut,
     ShoppingBag,
     CalendarClock,
+    ClipboardList,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { jwtDecode } from "jwt-decode";
@@ -57,6 +58,11 @@ const CustomerSidebar = ({ isCollapsed, onToggleCollapse }) => {
             icon: <ShoppingCart size={20} />,
             path: "/cart",
             badge: cartCount > 0 ? cartCount : null,
+        },
+        {
+            title: "My Orders",
+            icon: <ClipboardList size={20} />,
+            path: "/orders",
         },
         {
             title: "Wishlist",
