@@ -13,10 +13,7 @@ const FilterSidebar = ({ isOpen, setIsOpen, setProducts, setTotalPages }) => {
         size: 10,
     });
 
-    const handleApplyFilters = () => {
-        applyFilters(filters);
-        setIsOpen(false);
-    };
+
 
     const [categories, setCategories] = useState([]);
     const [authors, setAuthors] = useState([]);
@@ -82,6 +79,10 @@ const FilterSidebar = ({ isOpen, setIsOpen, setProducts, setTotalPages }) => {
         setIsOpen(false);
     };
 
+    const handleApplyFilters = () => {
+        applyFilters(); 
+    };
+    
     return (
         <div
             className={`fixed right-0 top-0 h-full w-80 bg-[#D7CCC8] shadow-lg z-50 transition-transform transform ${
