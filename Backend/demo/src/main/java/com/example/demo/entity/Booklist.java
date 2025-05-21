@@ -13,7 +13,14 @@ public class Booklist {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+
     private String name;
+
+    private String imageUrl;
+
 
     @ElementCollection
     @CollectionTable(name = "booklist_books", joinColumns = @JoinColumn(name = "booklist_id"))
@@ -94,4 +101,13 @@ public class Booklist {
     public void setSubmittedDate(LocalDateTime submittedDate) {
         this.submittedDate = submittedDate;
     }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
 }

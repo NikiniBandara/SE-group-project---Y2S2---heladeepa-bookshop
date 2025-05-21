@@ -109,6 +109,23 @@ public class BooklistController {
 
         Booklist saved = booklistRepository.save(booklist);
 
+        // Notify customer
+        emailService.sendEmail(
+                customerEmail,
+                "Booklist Received",
+                "Your handwritten booklist has been successfully uploaded. We will process it shortly."
+        );
+
+        // Notify store admins
+        List<String> adminEmails = List.of("pavanvilhan@gmail.com"); // Configurable
+        for (String adminEmail : adminEmails) {
+            emailService.sendEmail(
+                    adminEmail,
+                    "New Booklist Uploaded",
+                    "A new handwritten booklist has been uploaded by: " + customerEmail + "\nBooklist name: " + name
+            );
+        }
+
         return ResponseEntity.ok(saved);
     }
 
