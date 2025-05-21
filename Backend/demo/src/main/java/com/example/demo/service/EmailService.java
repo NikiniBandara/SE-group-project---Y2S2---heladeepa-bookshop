@@ -1,8 +1,6 @@
 package com.example.demo.service;
 
-import com.example.demo.entity.Order;
-import com.example.demo.entity.OrderProduct;
-import com.example.demo.entity.PreOrder;
+import com.example.demo.entity.*;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -266,4 +264,116 @@ public class EmailService {
     </html>
     """.formatted(productName);
     }
+
+    // New method to send HTML email with booklist image
+    public void sendBooklistNotificationEmail(String to, String subject, String message, String imageUrl) {
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setFrom("heladeepas@gmail.com");
+
+            // Create HTML content with the image
+            String htmlContent = String.format("""
+                <html>
+                <head>
+                    <style>
+                        .email-container {
+                            font-family: Arial, sans-serif;
+                            max-width: 600px;
+                            margin: 0 auto;
+                            padding: 20px;
+                        }
+                        .booklist-image {
+                            max-width: 100%%;
+                            height: auto;
+                            margin: 20px 0;
+                            border-radius: 8px;
+                            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                        }
+                        .message {
+                            color: #333;
+                            line-height: 1.6;
+                            margin-bottom: 20px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="email-container">
+                        <div class="message">%s</div>
+                        %s
+                    </div>
+                </body>
+                </html>
+                """,
+                    message,
+                    imageUrl != null ? "<img src='" + imageUrl + "' alt='Booklist Image' class='booklist-image' />" : ""
+            );
+
+            helper.setText(htmlContent, true);
+            mailSender.send(mimeMessage);
+        } catch (MessagingException e) {
+            throw new RuntimeException("Failed to send email with image", e);
+        }
+    }
+
+    // Method to send booklist submission notification
+    public void sendBooklistSubmissionNotification(Booklist booklist) {
+        String subject = "Booklist Submitted";
+        String message = "Your booklist '" + booklist.getName() + "' has been successfully submitted to Heladeepa Bookshop! We will update you soon.";
+        sendBooklistNotificationEmail(booklist.getCustomerEmail(), subject, message, booklist.getImageUrl());
+    }
+
+    // Method to send booklist status update notification
+    public void sendBooklistStatusUpdateNotification(Booklist booklist) {
+        String subject = "Booklist Status Updated";
+        String message = "Your booklist '" + booklist.getName() + "' status has been updated to: " + booklist.getStatus();
+        sendBooklistNotificationEmail(booklist.getCustomerEmail(), subject, message, booklist.getImageUrl());
+    }
+
+    public void sendAdminBooklistNotification(Booklist booklist) {
+        String subject = "📚 New Booklist Submission Received";
+
+        String message = String.format("""
+        <div class="bg-gray-100 p-6 font-sans">
+          <div class="max-w-xl mx-auto bg-white shadow-lg rounded-lg overflow-hidden border border-gray-200">
+            <div class="px-6 py-4">
+              <h2 class="text-2xl font-bold text-blue-700 mb-4">📚 New Booklist Submission Received</h2>
+              <p class="text-gray-800 mb-4">
+                Hello Admin,
+              </p>
+              <p class="text-gray-700 mb-4">
+                A new booklist has just been submitted. Please find the details below:
+              </p>
+              <ul class="text-gray-700 mb-4 list-disc list-inside space-y-1">
+                <li><strong>Booklist Name:</strong> %s</li>
+                <li><strong>Submitted By:</strong> %s</li>
+                <li><strong>Current Status:</strong> %s</li>
+                <li><strong>Date Submitted:</strong> %s</li>
+              </ul>
+              <p class="text-gray-700 mb-4">
+                Please review it at your earliest convenience.
+              </p>
+              <p class="text-gray-800">
+                Best regards,<br/>
+                <span class="font-semibold">Heladeepa Bookshop System</span>
+              </p>
+            </div>
+          </div>
+        </div>
+        """,
+                booklist.getName(),
+                booklist.getCustomerEmail(),
+                booklist.getStatus(),
+                booklist.getSubmittedDate()
+        );
+
+
+        sendBooklistNotificationEmail("heladeepas@gmail.com", subject, message, booklist.getImageUrl());
+    }
+
+
+
 }

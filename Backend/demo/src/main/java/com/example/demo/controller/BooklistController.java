@@ -59,15 +59,25 @@ public class BooklistController {
     @PostMapping("/upload-image/{id}")
     public ResponseEntity<?> uploadImage(@PathVariable Long id, @RequestParam("image") MultipartFile image) {
         try {
+            System.out.println("Received image upload request for booklist ID: " + id);
+            System.out.println("Image content type: " + image.getContentType());
+            System.out.println("Image size: " + image.getSize());
+
             Booklist booklist = booklistRepository.findById(id)
                     .orElseThrow(() -> new IllegalArgumentException("Booklist not found"));
 
+            System.out.println("Found booklist: " + booklist.getName());
+
             String imageUrl = cloudinaryService.uploadImage(image);
+            System.out.println("Uploaded to Cloudinary, URL: " + imageUrl);
+
             booklist.setImageUrl(imageUrl);
             booklistRepository.save(booklist);
 
             return ResponseEntity.ok().body(imageUrl);
         } catch (Exception e) {
+            System.err.println("Error uploading image: " + e.getMessage());
+            e.printStackTrace();
             return ResponseEntity.badRequest().body("Error uploading image: " + e.getMessage());
         }
     }
@@ -91,12 +101,9 @@ public class BooklistController {
         booklist.setStatus(Booklist.BooklistStatus.SUBMITTED);
         booklistRepository.save(booklist);
 
-        // Send email
-        emailService.sendEmail(
-                booklist.getCustomerEmail(),
-                "Booklist Submitted",
-                "Your booklist has been successfully submitted to Heladeepa Bookshop! , we will update you soon."
-        );
+        // Send email with image
+        emailService.sendBooklistSubmissionNotification(booklist);
+
 
         return booklist;
     }
@@ -107,11 +114,9 @@ public class BooklistController {
         booklist.setStatus(Booklist.BooklistStatus.valueOf(status));
         booklistRepository.save(booklist);
 
-        emailService.sendEmail(
-                booklist.getCustomerEmail(),
-                "Booklist Status Updated",
-                "Your booklist status has been updated to: " + status
-        );
+        // Send email with image
+        emailService.sendBooklistStatusUpdateNotification(booklist);
+
 
         return booklist;
     }
@@ -122,20 +127,29 @@ public class BooklistController {
 
 
     @PostMapping("/ocr-upload")
-    public ResponseEntity<Booklist> handleOcrUpload(
+    public ResponseEntity<?> handleOcrUpload(
             @RequestParam("image") MultipartFile file,
             @RequestParam("email") String customerEmail,
             @RequestParam("name") String name
-    ) throws IOException {
-        User user = userRepository.findByEmail(customerEmail)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+    ) {
+        try {
+            User user = userRepository.findByEmail(customerEmail)
+                    .orElseThrow(() -> new RuntimeException("User not found"));
 
-        String imageUrl = cloudinaryService.uploadImage(file);
-        System.out.println("Image uploaded to Cloudinary: " + imageUrl);
+            // First, upload the image to Cloudinary
+            String imageUrl = cloudinaryService.uploadImage(file);
+            System.out.println("Image uploaded to Cloudinary: " + imageUrl);
 
+            // Then process OCR
+            String extractedText = ocrService.extractText(file);
+            if (extractedText == null || extractedText.trim().isEmpty()) {
+                return ResponseEntity.badRequest().body("No text could be extracted from the image");
+            }
 
-        String extractedText = ocrService.extractText(file);
-        List<BookItem> parsedItems = ocrService.parseBookItems(extractedText);
+            List<BookItem> parsedItems = ocrService.parseBookItems(extractedText);
+            if (parsedItems.isEmpty()) {
+                return ResponseEntity.badRequest().body("No book items could be parsed from the extracted text");
+            }
 
         Booklist booklist = new Booklist();
         booklist.setName(name);
@@ -146,27 +160,17 @@ public class BooklistController {
         booklist.setUser(user);
         booklist.setImageUrl(imageUrl);
 
-        Booklist saved = booklistRepository.save(booklist);
+            Booklist saved = booklistRepository.save(booklist);
 
-        // Notify customer
-        emailService.sendEmail(
-                customerEmail,
-                "Booklist Received",
-                "Your handwritten booklist has been successfully uploaded. We will process it shortly."
-        );
+            // Send notification to admin with image
+            emailService.sendAdminBooklistNotification(saved);
 
-        // Notify store admins
-        List<String> adminEmails = List.of("pavanvilhan@gmail.com"); // Configurable
-        for (String adminEmail : adminEmails) {
-            emailService.sendEmail(
-                    adminEmail,
-                    "New Booklist Uploaded",
-                    "A new handwritten booklist has been uploaded by: " + customerEmail + "\nBooklist name: " + name
-            );
+            return ResponseEntity.ok(saved);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(500).body("Error processing image: " + e.getMessage());
         }
-
-        return ResponseEntity.ok(saved);
     }
-
-
 }
