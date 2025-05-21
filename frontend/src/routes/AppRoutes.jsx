@@ -19,6 +19,7 @@ import UserProfile from "../pages/UserProfile/UserProfile.jsx";
 import AdminProductPage from "../pages/AdminPanel/AdminProductPage.jsx";
 import AdminDashboard from "../pages/AdminPanel/AdminDashboard.jsx";
 import OrderManagementDashboard from "../pages/AdminPanel/OrderManagementDashboard.jsx";
+import OrderHistory from "../pages/Customer/OrderHistory.jsx";
 
 import CustomerBooklistPanel from "../pages/Booklist/CustomerBooklistPanel.jsx";
 import AdminBooklistPanel from "../pages/Booklist/AdminBooklistPanel.jsx";
@@ -52,6 +53,7 @@ const AppRoutes = () => {
                     <Route path="/profile" element={<UserProfile />} />
                     <Route path="/booklist" element={<CustomerBooklistPanel />} />
                     <Route path="/preorders" element={<PreOrdersPage />} />
+                    <Route path="/orders" element={<OrderHistory />} />
                     <Route path="/test" element={<Test />} />
 
                     {/* Protected Admin routes */}
